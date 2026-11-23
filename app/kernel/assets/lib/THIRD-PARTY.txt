@@ -1,0 +1,1 @@
+jsqr.js：jsQR 1.4.0（https://github.com/cozmo/jsQR），Apache License 2.0，原样未改。用于手机扫电脑上鱼Sho 连接器的二维码。

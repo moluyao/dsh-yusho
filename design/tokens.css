@@ -1,0 +1,191 @@
+/*
+ * 鱼Sho · 设计规范（tokens）v5（11-20 换成鱼Sho蓝；11-21 第二版「海面」底色与半透明卡片）
+ * 所有端共用：App 原型、规范页、DSH 面板。界面里只能用这里的值；新增先改这里，并在规范页写明用途。
+ * 字号对齐 iOS 默认档；点击区域 ≥ 44；所有文字对比度 ≥ 4.5:1（数值见规范页，深浅两套都算过）。
+ * 第 1 轮评审后的修改：深色三级表面、深色主按钮用深字、红色只表示失败、次要文字拉开层级、代码块独立底色。
+ */
+@import url("fonts/fonts.css");
+
+:root {
+  /* ── 表面（浅色）：页面 → 卡片 → 浮层 ── */
+  --bg: #FFFFFF;
+  /* 第二版「海面」（2026-11-21）：页面底色是上浅海蓝、往下变白的渐变，卡片是半透明白，只有这一层 */
+  --page: radial-gradient(90% 45% at 50% 0%, rgba(120, 150, 255, .16), transparent 70%), linear-gradient(180deg, #E4EBFF 0%, #ECF1FF 35%, #F1F4FF 70%, #F3F6FF 100%);   /* 顶端不能再深：蓝字、灰字在上面要 ≥ 4.5:1 */
+  --page-top: #E4EBFF;      /* 渐变顶端的实色（状态栏、导航栏下的底） */
+  --bar: color-mix(in srgb, #EAF0FF 72%, transparent);   /* 底栏、输入栏：透出海面底色的毛玻璃 */
+  --card-edge: inset 0 0 0 1px rgba(255, 255, 255, .85), 0 0 0 1px rgba(30, 42, 120, .06);   /* 卡片内侧一圈白边，像水面上的高光 */
+  --card-sh: 0 8px 24px -14px rgba(30, 42, 120, .28);
+  --seg-track: rgba(30, 42, 120, .07);   /* 分段控件的底槽 */
+  --bg-2: rgba(255, 255, 255, .72);          /* 次级底：分组、文件条 */
+  --bg-elev: #FFFFFF;       /* 浮层：弹出层、顶部通知（浅色靠阴影浮起） */
+  --fill: #E9EEFB;          /* 输入框、次要按钮 */
+  --fill-press: #DCE3F7;
+  --line: rgba(30, 42, 120, .09);          /* 分割线（优先用留白分隔） */
+  --code-bg: #FFFFFF;       /* 浅色：白底 + 细线，和次级底色分得开 */
+  --code-ink: #121628;
+
+  /* ── 文字 ── */
+  --text-1: #121628;        /* 主要 18:1 */
+  --text-2: #4B5168;        /* 次要 7.6:1 */
+  --text-3: #62697F;        /* 时间、元信息 5.5:1；在 fill 上 4.8:1（也用于占位） */
+  --text-ph: #62697F;       /* 占位：与 text-3 相同，保证 4.5:1 */
+
+  /* ── 含义（只在表达含义时用）── */
+  --brand: #3A58EE;         /* 可以点 / 当前 */
+  --brand-press: #2C45C8;
+  --brand-fill: #3A58EE;    /* 实心按钮的底（浅色同 brand） */
+  --on-brand: #FFFFFF;      /* 品牌色上的字 5.5:1 */
+  --brand-soft: #E8EDFF;    /* 自己发的消息 */
+  --brand-soft-ink: #1E2A78;
+  --need: #A86400;          /* 需要你（唯一用途）：图标、角标、实心 */
+  --on-need: #FFFFFF;       /* 4.7:1 */
+  --need-soft: #FFF3DC;
+  --need-ink: #8A5208;      /* 浅底上的“需要你”文字 5.8:1 */
+  --ok: #15703C;            /* 完成 5.4:1（在 ok-soft 上） */
+  --ok-soft: #E3F4EA;
+  --danger: #B83232;        /* 失败 / 危险 5.1:1 */
+  --on-danger: #FFFFFF;     /* 5.9:1 */
+  --danger-soft: #FCEBEA;
+  --hang: #E5484D;          /* 通话挂断按钮：比 danger 亮，图形对比 3.9:1 */
+  --on-hang: #FFFFFF;
+
+  /* ── 成员（人圆、Agent 圆角方；颜色固定）── */
+  --m-assistant: #3A58EE;
+  --orb-hi: #8FA3FF;        /* 助理形象的高光 */
+  --m-codex: #1F2328;
+  --m-dsh: #0E7C86;
+  --m-claude: #7A5FD6;
+  --on-member: #FFFFFF;     /* 成员色、助理色上的图标 */
+  --m-human: #DCE4FB;
+  --m-human-ink: #23338F;
+  --m-ring: transparent;    /* 深色下给深色头像加描边 */
+  --presence-on: #1A8549;
+  --presence-busy: #5B6B8C;  /* 忙：蓝灰实心。琥珀只表示“需要你”，不再借给“忙” */
+  --m-human-1: #F1DCC4; --m-human-1-ink: #6A4520;   /* 人的头像底色（三种，按人固定） */
+  --m-human-2: #CFE0F0; --m-human-2-ink: #1F4766;
+  --m-human-3: #DCD6F2; --m-human-3-ink: #3E3277;
+  --presence-off: #7A8094;  /* 图形 3.9:1 */
+
+  /* ── 字体 ── */
+  --font: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Text", "Inter", "Noto Sans SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --fs-largetitle: 34px;    /* 700（iOS Large Title） */
+  --fs-title: 20px;         /* 600 */
+  --fs-headline: 17px;      /* 600 卡片标题 / 500 列表名字 */
+  --fs-body: 17px;          /* 400 */
+  --fs-callout: 16px;       /* 600 按钮 */
+  --fs-sub: 15px;           /* 400 预览、次要 */
+  --fs-foot: 13px;          /* 400 说明 */
+  --fs-caption: 12px;       /* 时间、角标（最小） */
+  --fs-tab: 11px;           /* 底栏文字（iOS Caption 2） */
+  --fs-code: 13px;          /* 命令、代码 */
+  --lh-tight: 1.3;
+  --lh-body: 1.41;          /* 17/24 */
+
+  /* ── 间距（4 的倍数）── */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px;
+
+  /* ── 圆角 ── */
+  --r-tag: 6px; --r-ctl: 12px; --r-btn: 14px; --r-btn-l: 16px; --r-card: 22px; --r-bubble: 20px; --r-sheet: 28px; --r-agent: 30%; --r-full: 999px;
+
+  /* ── 尺寸 ── */
+  --hit: 44px;
+  --ctl-s: 36px; --row-m: 48px; --ctl-l: 52px; --row-roster: 60px; --pill-h: 28px;
+  --nav-side: 76px;         /* 导航栏两侧按钮区 */
+  --grp-pad: 6px; --grp-cell: 19px; --grp-cell-s: 17px; --grp-ic: 11px;   /* 群头像拼图（四宫格的内部几何） */
+  --float-b: 96px; --toast-b: 112px; --menu-top: 50px;   /* 浮层位置：输入栏之上 / 标题栏之下 */   /* 小按钮、菜单行、大按钮和汇总条 */
+  /* 图标尺寸（线宽见下） */
+  --ic-2xs: 13px; --ic-xs: 14px; --ic-s: 16px; --ic-m: 18px; --ic: 20px; --ic-l: 22px; --ic-tab: 26px; --ic-nav: 28px;
+  --av-list: 52px; --av-head: 44px; --av-row: 28px; --av-inline: 20px;
+  --av-card: 36px;          /* 助理卡里的头像 */
+  --av-hero: 56px;          /* “我”页里你的 Agent */
+  --av-orb: 136px;          /* 助理主页的形象 */
+  --av-owner: 40px;         /* 任务行：负责人头像（主信息） */
+  --fab-h: 56px; --r-fab: 18px;   /* 右下角派活按钮（拇指热区） */
+  --wave-h: 40px;           /* 语音波形最高 */
+  --ripple-ms: 3600ms;      /* 助理待机的水波周期 */
+  --tile: 30px; --r-tile: 8px;   /* 设置项前的彩色图标块 */
+  --seg-h: 32px; --r-seg-in: 10px;  /* 分段控件（外框用 --r-ctl） */
+  --menu-w: 240px; --r-pill: 14px;
+  --ring-gap: 1.5px; --ring-w: 3px;   /* 选中环：留白、外圈 */
+  --nav-h: 44px; --tab-h: 49px; --safe-top: 54px; --safe-bottom: 34px;
+  --presence: 12px;
+
+  /* ── 图标：线宽统一 ── */
+  --icon-sw: 1.75;          /* 24 号图标 */
+  --icon-sw-l: 1.5;         /* 26–28 号（底栏、返回） */
+  --icon-sw-s: 2;           /* 状态图标 */
+
+  /* ── 阴影：只给浮层 ── */
+  --shadow-float: 0 8px 28px rgba(16, 22, 48, .14), 0 1px 3px rgba(16, 22, 48, .08);
+  --shadow-sheet: 0 -8px 40px rgba(16, 22, 48, .16);
+  --scrim: rgba(10, 14, 32, .4);
+  --shadow-seg: 0 1px 3px rgba(16, 22, 48, .08);
+
+  /* ── 动效 ── */
+  --t-fast: 150ms; --t-base: 250ms; --t-slow: 350ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --ease-spring: cubic-bezier(.32, .72, 0, 1);
+  --press-scale: .97;
+  --blur: 20px;             /* 半透明栏的模糊 */
+  --press-scale-l: .985;    /* 大面积控件按下 */
+  --pop-scale: .94;         /* 菜单弹出的起始缩放 */
+  --hold-ms: 750ms;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0D1330;
+  --page: radial-gradient(120% 60% at 50% 0%, #161F4A 0%, #0F1738 45%, #0A0F26 100%);   /* 夜里的深海 */
+  --page-top: #161F4A;
+  --bar: rgba(10, 15, 38, .76);
+  --card-edge: inset 0 0 0 1px rgba(255, 255, 255, .07);
+  --card-sh: none;
+  --seg-track: rgba(255, 255, 255, .08);
+  --bg-2: rgba(255, 255, 255, .065);
+  --bg-elev: #1A2250;       /* 浮层比页面亮一级 */
+  --fill: rgba(255, 255, 255, .10);
+  --fill-press: rgba(255, 255, 255, .16);
+  --line: rgba(255, 255, 255, .09);
+  --code-bg: #080C1E;
+  --code-ink: #E6EAF5;
+  --text-1: #ECEFF7;
+  --text-2: #A7AEC4;
+  --text-3: #9CA3BC;
+  --text-ph: #A1A9C2;       /* 在 fill 上 4.7:1 */
+  --brand: #879BFF;
+  --orb-hi: #A9B8FF;
+  --brand-press: #5F77E6;
+  --brand-fill: #6F86F2;    /* 深色实心按钮：比文字用的 brand 暗一级，不抢形象的戏；深字 5.6:1 */
+  --on-brand: #0D1020;      /* 深色下品牌色上用深字 6.7:1 */
+  --brand-soft: #1E2852;
+  --brand-soft-ink: #D6DEFF;
+  --need: #F2A93B;
+  --on-need: #121628;
+  --need-soft: #3A2B12;
+  --need-ink: #F6C77B;
+  --ok: #45C07A;
+  --ok-soft: #15301F;
+  --danger: #F06B6B;
+  --on-danger: #121628;     /* 深色：危险色上用深字 6.0:1 */
+  --danger-soft: #3A1A1A;
+  --hang: #F06B6B;
+  --on-hang: #121628;
+  --m-codex: #2A3036;       /* 保持“黑色终端”的识别，靠描边和底色分开 */
+  --m-human: #232E55;
+  --m-human-ink: #C9D4FF;
+  --m-ring: rgba(255, 255, 255, .2);
+  --presence-on: #45C07A;
+  --presence-busy: #8FA0C4;
+  --m-human-1: #4A3826; --m-human-1-ink: #F1DCC4;
+  --m-human-2: #22384D; --m-human-2-ink: #CFE0F0;
+  --m-human-3: #322B55; --m-human-3-ink: #DCD6F2;
+  --presence-off: #6E7590;
+  --shadow-float: 0 8px 28px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .06);
+  --shadow-sheet: 0 -8px 40px rgba(0, 0, 0, .55), 0 -1px 0 rgba(255, 255, 255, .06);
+  --scrim: rgba(0, 0, 0, .55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 0ms; --t-base: 0ms; --t-slow: 0ms; }
+}

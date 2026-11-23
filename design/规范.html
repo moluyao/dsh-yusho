@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鱼Sho · 设计规范</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+body { font-family: var(--font); background: var(--bg-2); color: var(--text-1); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 48px 32px 80px; }
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+h1 { font-size: 30px; font-weight: 700; letter-spacing: -.4px; }
+.lead { margin-top: 8px; font-size: var(--fs-sub); color: var(--text-2); line-height: var(--lh-body); max-width: 640px; }
+h2 { margin: 48px 0 6px; font-size: var(--fs-title); font-weight: 650; }
+.note { font-size: var(--fs-foot); color: var(--text-2); line-height: var(--lh-body); max-width: 720px; }
+.panel { margin-top: 16px; background: var(--bg); border-radius: var(--r-card); padding: 20px; box-shadow: 0 0 0 1px var(--line); }
+.grid { display: grid; gap: 12px; }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 860px) { .g4, .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g2 { grid-template-columns: 1fr; } }
+.sw { border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); background: var(--bg); }
+.sw i { display: block; height: 56px; }
+.sw div { padding: 8px 10px; font-size: var(--fs-caption); line-height: 1.5; color: var(--text-2); }
+.sw b { display: block; font-size: var(--fs-foot); color: var(--text-1); }
+.type-row { display: grid; grid-template-columns: 120px 1fr 200px; gap: 16px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); }
+.type-row:first-child { border-top: 0; }
+.type-row code, .kv code { font-family: var(--mono); font-size: var(--fs-caption); color: var(--text-3); }
+.type-row span:last-child { font-size: var(--fs-foot); color: var(--text-2); }
+.kv { display: flex; align-items: center; gap: 12px; font-size: var(--fs-foot); color: var(--text-2); }
+.space { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+.space div { text-align: center; font-size: var(--fs-caption); color: var(--text-3); }
+.space i { display: block; background: var(--brand-soft); margin-bottom: 6px; }
+.demo { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.phone-col { width: 390px; max-width: 100%; background: var(--bg-2); border-radius: 22px; padding: 16px 12px; display: grid; gap: 14px; }
+.phone-col.white { background: var(--bg); padding: 0; overflow: hidden; }
+.cap { font-size: var(--fs-caption); color: var(--text-3); margin-top: 8px; }
+.theme { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--fill); }
+.theme button { padding: 6px 14px; border-radius: 9px; font-size: var(--fs-foot); color: var(--text-2); display: flex; gap: 6px; align-items: center; }
+.theme button[aria-pressed="true"] { background: var(--bg); color: var(--text-1); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.theme .i { width: 16px; height: 16px; }
+.motion td, .motion th { text-align: left; padding: 8px 12px 8px 0; font-size: var(--fs-foot); border-top: 1px solid var(--line); vertical-align: top; }
+.motion th { color: var(--text-3); font-weight: 500; border-top: 0; }
+.motion { border-collapse: collapse; width: 100%; }
+.mono { font-family: var(--mono); font-size: var(--fs-caption); color: var(--text-2); }
+</style>
+</head>
+<body>
+<script src="icons.js"></script>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>设计规范</h1>
+      <p class="lead">所有端共用的颜色、字号、间距、圆角、动效和组件。界面里只能用这里的值；新增要先改 <code class="mono">design/tokens.css</code>，并在这页写明用途。字号阶梯对齐 iOS 默认档，正文 17、点击区域不小于 44，所有文字对比度不低于 4.5:1。</p>
+    </div>
+    <div class="theme" role="group" aria-label="主题">
+      <button aria-pressed="true" data-t="light"><svg class="i"><use href="#i-sun"/></svg>浅色</button>
+      <button aria-pressed="false" data-t="dark"><svg class="i"><use href="#i-moon"/></svg>深色</button>
+    </div>
+  </header>
+
+  <h2>颜色</h2>
+  <p class="note">大面积是中性色。颜色只表达含义：品牌色 = 可以点 / 当前；琥珀 = 需要你（唯一用途）；绿 = 完成；红 = 失败或危险。数字是在对应底色上的对比度。</p>
+  <div class="panel grid g4" id="swatches"></div>
+
+  <h2>成员颜色</h2>
+  <p class="note">人是圆头像（浅底深字），Agent 是圆角方头像（固定颜色 + 固定图标）。所有端一致，不随主题变。</p>
+  <div class="panel demo">
+    <span class="av human">我<i class="presence"></i></span>
+    <span class="av av-assistant"><i class="presence"></i></span>
+    <span class="av av-codex"><svg class="i"><use href="#i-terminal"/></svg><i class="presence busy"></i></span>
+    <span class="av av-dsh"><svg class="i"><use href="#i-app-window"/></svg><i class="presence"></i></span>
+    <span class="av av-claude"><svg class="i"><use href="#i-sparkles"/></svg><i class="presence off"></i></span>
+    <span class="av a44 av-assistant"></span>
+    <span class="av a28 av-codex"><svg class="i"><use href="#i-terminal"/></svg></span>
+    <span class="kv">52 列表 · 44 弹层与通知 · 28 卡片行 · 20 内联；在线状态：琥珀实心 = 忙，空心 = 离线，在线不画</span>
+  </div>
+
+  <h2>字号</h2>
+  <div class="panel" id="types"></div>
+
+  <h2>间距与圆角</h2>
+  <div class="panel grid g2">
+    <div><div class="space" id="spaces"></div><p class="cap">4 的倍数。页面左右边距 16；卡片内边距 16；列表行上下 12。</p></div>
+    <div class="demo" id="radii"></div>
+  </div>
+
+  <h2>按钮</h2>
+  <div class="panel">
+    <div class="demo">
+      <button class="btn pri l">按住开始</button>
+      <button class="btn pri">开始执行</button>
+      <button class="btn text">修改</button>
+      <button class="btn s tint">重试</button>
+      <button class="btn s text">换 Codex</button>
+      <button class="btn s text mute">不做了</button>
+      <button class="btn s sec">修改</button>
+      <button class="btn text danger">拒绝</button>
+      <button class="btn pri" disabled>开始执行</button>
+    </div>
+    <p class="cap">一屏只有一个实心主按钮（大 52 / 标准 44）。卡片里的操作用浅色胶囊（tint，高 36，点击区域扩到 44）或文字按钮；危险操作用红色文字按钮，不做实心。按下缩小到 97%，150 毫秒。</p>
+  </div>
+
+  <h2>标签、说明与角标</h2>
+  <div class="panel">
+    <div class="demo"><span class="tag need">等你确认</span><span class="tag need">需要你</span><span class="tag run">进行中</span><span class="tag ok">完成</span><span class="tag bad">有一件没做成</span><span class="tag">已叫停</span></div>
+    <div class="demo" style="margin-top:12px"><p class="meta"><svg class="i"><use href="#i-terminal"/></svg><span>会运行 <code>python -m pytest -q</code></span></p><p class="meta"><svg class="i"><use href="#i-file-pen"/></svg><span>会新建 fruits-intro.md</span></p></div>
+    <div class="demo" style="margin-top:12px"><span class="badge">2</span><span class="badge mute">12</span><span class="badge badge-danger">!</span></div>
+    <p class="cap">标签只表达状态，卡片右上角只放一个（优先级：需要你 &gt; 失败 &gt; 进行中 &gt; 完成）。说明性信息用纯文字（13 号、次要色），不做标签。角标：琥珀 = 需要你；灰 = 普通未读；红只用于失败。</p>
+  </div>
+
+  <h2>列表与「需要你」</h2>
+  <p class="note">「需要你」汇总条只在 2 件及以上时出现；1 件时只在那一行用琥珀色前缀 + 角标。在线状态只画“忙”（琥珀实心）和“离线”（空心），“在线”是默认不画。</p>
+  <div class="panel demo">
+    <div class="phone-col white">
+      <button class="needbar"><span class="needbar-t"><b>2 件事等你</b>计划等你确认 · DSH 网页版在问你</span><svg class="i"><use href="#i-chevron-right"/></svg></button>
+      <div>
+        <button class="row"><span class="av av-assistant"></span><span class="row-main"><span class="row-top"><span class="row-name">助理</span><span class="row-time">09:38</span></span><span class="row-bot"><span class="row-pre"><span class="em-need">计划等你确认</span></span><span class="badge">1</span></span></span></button>
+        <button class="row"><span class="av av-codex"><svg class="i"><use href="#i-terminal"/></svg><i class="presence busy"></i></span><span class="row-main"><span class="row-top"><span class="row-name">Codex<small>台式机</small></span><span class="row-time">09:40</span></span><span class="row-bot"><span class="row-pre">正在检查 calc.py</span></span></span></button>
+        <button class="row"><span class="av av-claude"><svg class="i"><use href="#i-sparkles"/></svg><i class="presence off"></i></span><span class="row-main"><span class="row-top"><span class="row-name">Claude Code<small>笔记本</small></span><span class="row-time">昨天</span></span><span class="row-bot"><span class="row-pre">utils.py 拆成了三个文件</span></span></span></button>
+      </div>
+    </div>
+  </div>
+
+  <h2>对话与任务卡</h2>
+  <p class="note">单聊里助理的回复不带头像和名字，正文和卡片满宽；你说的话是浅色气泡靠右。一件事一张卡：卡头只写时长，状态由右上角一个标签表达；每行写“最近一步 · 多久前”，完成用对勾，不再写“完成”。</p>
+  <div class="panel grid g2">
+    <div class="phone-col">
+      <div style="display:flex;justify-content:flex-end"><div class="msg-out">让 codex 检查一下 calc.py 再跑一遍测试</div></div>
+      <p class="msg-text">好，交给 Codex。</p>
+      <div class="tcard"><div class="tcard-h"><b>一件</b><span class="tag need">等你确认</span></div>
+        <div class="trow" data-k="idle"><span class="av a28 av-codex"><svg class="i"><use href="#i-terminal"/></svg></span><div><div class="trow-t">检查 calc.py 并跑测试</div><div class="trow-s">Codex · 台式机</div><p class="meta"><svg class="i"><use href="#i-terminal"/></svg><span>会运行 <code>python -m pytest -q</code></span></p></div><span class="state" aria-hidden="true"><svg class="i spin"><use href="#i-loader-circle"/></svg><svg class="i ok"><use href="#i-circle-check"/></svg><svg class="i wait"><use href="#i-circle-alert"/></svg><svg class="i bad"><use href="#i-circle-x"/></svg><svg class="i skip"><use href="#i-circle-x"/></svg></span></div>
+        <div class="tcard-f"><button class="btn text">修改</button><button class="btn pri" style="flex:1">开始执行</button></div></div>
+    </div>
+    <div class="phone-col">
+      <div class="tcard"><div class="tcard-h"><b>已 3 分钟</b><span class="tag need">需要你</span></div>
+        <div class="trow" data-k="stall"><span class="av a28 av-codex"><svg class="i"><use href="#i-terminal"/></svg></span><div><div class="trow-t">检查 calc.py 并跑测试</div><div class="trow-s"><span class="need">2 分钟没动静了</span> · 最后一步：运行 pytest</div><div class="btns" style="margin-top:10px"><button class="btn s tint">再等等</button><button class="btn s text">叫停</button><button class="btn s text">换人</button></div></div><span class="state" aria-hidden="true"><svg class="i spin"><use href="#i-loader-circle"/></svg><svg class="i ok"><use href="#i-circle-check"/></svg><svg class="i wait"><use href="#i-circle-alert"/></svg><svg class="i bad"><use href="#i-circle-x"/></svg><svg class="i skip"><use href="#i-circle-x"/></svg></span></div>
+        <div class="trow" data-k="run"><span class="av a28 av-dsh"><svg class="i"><use href="#i-app-window"/></svg></span><div><div class="trow-t">给每种水果写一句介绍</div><div class="trow-s">写 fruits-intro.md <span class="ago">· 刚刚</span></div></div><span class="state" aria-hidden="true"><svg class="i spin"><use href="#i-loader-circle"/></svg><svg class="i ok"><use href="#i-circle-check"/></svg><svg class="i wait"><use href="#i-circle-alert"/></svg><svg class="i bad"><use href="#i-circle-x"/></svg><svg class="i skip"><use href="#i-circle-x"/></svg></span></div></div>
+      <div class="tcard"><div class="tcard-h"><b>用时 4 分钟</b><span class="tag ok">完成</span></div>
+        <div class="trow" data-k="ok"><span class="av a28 av-dsh"><svg class="i"><use href="#i-app-window"/></svg></span><div><div class="trow-t">给每种水果写一句介绍</div><div class="trow-s">写好了 fruits-intro.md</div></div><span class="state" aria-hidden="true"><svg class="i spin"><use href="#i-loader-circle"/></svg><svg class="i ok"><use href="#i-circle-check"/></svg><svg class="i wait"><use href="#i-circle-alert"/></svg><svg class="i bad"><use href="#i-circle-x"/></svg><svg class="i skip"><use href="#i-circle-x"/></svg></span></div></div>
+      <div class="file"><span class="file-ic"><svg class="i"><use href="#i-file-text"/></svg></span><div><b>fruits-intro.md</b><small>1.2 KB · 在台式机 workspace/demo</small></div><button class="btn s text">打开</button></div>
+    </div>
+  </div>
+
+  <h2>输入栏</h2>
+  <div class="panel"><div class="phone-col white"><div class="composer" style="padding-bottom:12px"><button class="side" aria-label="更多"><svg class="i"><use href="#i-plus"/></svg></button><textarea rows="1" placeholder="交给助理一件事…" aria-label="交给助理一件事"></textarea><button class="send" disabled aria-label="发送"><svg class="i"><use href="#i-arrow-up"/></svg></button></div></div>
+    <p class="cap">真正的文本框，最多长到 5 行；没字时发送键是灰底灰图标，有字时变成品牌色（150 毫秒）。占位文字对比度 4.5:1。</p></div>
+
+  <h2>动效</h2>
+  <p class="note">动效只用来交代变化：从哪来、到哪去、发生了什么。系统开启“减少动态效果”时全部变为即时切换。</p>
+  <div class="panel"><table class="motion">
+    <tr><th>场景</th><th>时长</th><th>曲线</th><th>说明</th></tr>
+    <tr><td>按下</td><td>150ms</td><td class="mono">ease-out</td><td>缩小到 97%，松开回弹；列表行背景变灰</td></tr>
+    <tr><td>页面进入 / 返回</td><td>350ms</td><td class="mono">spring(.32,.72,0,1)</td><td>新页从右侧推入，旧页左移 28% 并稍变暗；左边缘右滑返回、可中途取消（App 实现）</td></tr>
+    <tr><td>底部弹出层</td><td>350ms</td><td class="mono">spring</td><td>从下方升起，背景蒙层渐显；Esc / 点蒙层关闭，焦点回到原处；下拉关闭（App 实现）</td></tr>
+    <tr><td>卡片状态变化</td><td>250ms</td><td class="mono">ease-out</td><td>同一张卡：计划 → 进行中 → 完成。按钮区收起（高度动画），状态图标交叉淡入淡出</td></tr>
+    <tr><td>新消息 / 新卡片</td><td>250ms</td><td class="mono">ease-out</td><td>从下方 8 像素淡入；列表自动滚到底（你在看历史时不自动滚，改为显示「有新消息」）</td></tr>
+    <tr><td>顶部通知</td><td>350ms 入 / 250ms 出</td><td class="mono">spring</td><td>从顶部落下，停 4 秒自动收起；可上滑关闭，点击直达那件事</td></tr>
+    <tr><td>按住开始 / 批准</td><td>750ms</td><td class="mono">linear</td><td>按钮内从左到右填充，松手 150ms 回退；按满后保持满格、换成对勾「已批准」停 300ms 再关闭，轻触觉反馈。读屏：双击后再确认一次</td></tr>
+    <tr><td>进行中</td><td>900ms/圈</td><td class="mono">linear</td><td>只有真正在运行的那一行转圈；等你处理的那一行换成琥珀色静止图标</td></tr>
+  </table></div>
+</div>
+<script>
+const css = getComputedStyle(document.documentElement)
+const v = (n) => css.getPropertyValue(n).trim()
+function swatches() {
+  const L = (h) => { const c = h.replace('#', '').match(/\w\w/g).map((x) => parseInt(x, 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] }
+  const cr = (a, b) => { const [x, y] = [L(a), L(b)].sort((p, q) => q - p); return ((x + 0.05) / (y + 0.05)).toFixed(1) }
+  const s = getComputedStyle(document.documentElement)
+  const g = (n) => s.getPropertyValue(n).trim()
+  const list = [['--text-1', '主要文字', '--bg'], ['--text-2', '次要文字', '--bg'], ['--text-3', '时间、元信息', '--bg'], ['--brand', '可以点 / 品牌', '--bg'], ['--need', '需要你', '--bg'], ['--ok', '完成', '--bg'], ['--danger', '失败 / 危险', '--bg'], ['--need-ink', '需要你（浅底上的字）', '--need-soft'], ['--brand-soft-ink', '自己发的消息', '--brand-soft'], ['--on-brand', '品牌色上的字', '--brand'], ['--on-need', '需要你上的字', '--need'], ['--code-ink', '代码块', '--code-bg'], ['--bg-elev', '浮层（深色比页面亮一级）', null], ['--bg-2', '次级底', null], ['--fill', '填充', null], ['--line', '分割线', null]]
+  document.getElementById('swatches').innerHTML = list.map(([n, name, on]) => `<div class="sw"><i style="background:var(${n})"></i><div><b>${name}</b>${n} ${g(n)}${on ? ` · ${cr(g(n), g(on))}:1` : ''}</div></div>`).join('')
+}
+function types() {
+  const rows = [['--fs-largetitle', '大标题', '会话', 700, '一级页面标题'], ['--fs-title', '标题', 'Codex 想运行一条命令', 650, '弹出层、卡片大标题'], ['--fs-headline', '名字 / 卡片标题', '助理', 500, '列表名字（500）'], ['--fs-body', '正文', '好，交给 Codex。它运行测试前会先问你。', 400, '消息、正文'], ['--fs-callout', '按钮', '开始执行', 600, '按钮文字'], ['--fs-sub', '预览 / 次要', '两位成员在做 · 已 3 分钟', 400, '列表预览、卡片行'], ['--fs-foot', '说明', '可以离开，做完或需要你时会通知你。', 400, '说明、元信息'], ['--fs-caption', '时间 / 角标', '09:38', 400, '最小字号，只用于时间和角标']]
+  document.getElementById('types').innerHTML = rows.map(([n, k, t, w, d]) => `<div class="type-row"><code>${k}<br>${v(n)} / ${w}</code><span style="font-size:var(${n});font-weight:${w};line-height:1.3">${t}</span><span>${d}</span></div>`).join('')
+}
+document.getElementById('spaces').innerHTML = [4, 8, 12, 16, 20, 24, 32, 40].map((x) => `<div><i style="width:${x}px;height:${x}px"></i>${x}</div>`).join('')
+document.getElementById('radii').innerHTML = [['标签', '--r-tag'], ['输入框', '--r-ctl'], ['按钮', '--r-btn'], ['卡片', '--r-card'], ['气泡', '--r-bubble'], ['弹出层', '--r-sheet']].map(([k, n]) => `<div style="text-align:center;font-size:var(--fs-caption);color:var(--text-3)"><i style="display:block;width:64px;height:48px;background:var(--brand-soft);border-radius:var(${n});margin-bottom:6px"></i>${k} ${v(n)}</div>`).join('')
+document.querySelectorAll('.theme button').forEach((b) => (b.onclick = () => {
+  document.documentElement.dataset.theme = b.dataset.t
+  document.querySelectorAll('.theme button').forEach((x) => x.setAttribute('aria-pressed', x === b))
+  swatches()
+}))
+if (location.hash === '#dark') document.querySelector('[data-t="dark"]').click()
+swatches(); types()
+</script>
+</body>
+</html>

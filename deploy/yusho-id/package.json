@@ -1,0 +1,7 @@
+{
+  "name": "yusho-id",
+  "private": true,
+  "type": "module",
+  "description": "鱼Sho号服务：纯数字号码 ↔ Nostr 公钥（NIP-05），领号用 NIP-98 授权",
+  "dependencies": { "nostr-tools": "2.26.1" }
+}

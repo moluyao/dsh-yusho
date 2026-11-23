@@ -1,0 +1,22 @@
+{
+  "name": "@local/shoal-mobile",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "鱼Sho 手机版：让手机上的助理把活交给已连上的电脑上的 Agent（经 Nostr 加密私聊）。网络连接由启动器（launcher.mjs → net.mjs）负责，这里只注册给模型用的工具",
+  "license": "MIT",
+  "main": "lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./shell": {
+      "default": "./lib/shell.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.2",
+    "@deepseek-ai/dsh-shell": "*"
+  }
+}

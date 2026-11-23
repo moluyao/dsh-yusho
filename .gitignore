@@ -1,0 +1,16 @@
+node_modules/
+build/
+.gradle/
+.cxx/
+.idea/
+local.properties
+*.apk
+app/android/app/src/main/jniLibs/
+app/android/app/src/main/assets/kernel.zip
+app/kernel/stage/
+app/kernel/data-*/
+deploy/skills-catalog/out/
+.env*
+identity.json
+*.pem
+app/android/app/src/main/cpp/include/node/

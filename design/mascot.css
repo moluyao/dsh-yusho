@@ -1,0 +1,78 @@
+/* 鱼群形象的动效。动效说明状态，不是装饰；每种状态的节奏不同：
+   待机慢而匀、在听快而轻、在做有预备再前冲、需要你转过来看你、做完跃起再落水回弹。 */
+.shoal-m { display: block; width: 100%; height: auto; overflow: visible; }
+.shoal-m g, .shoal-m path { transform-box: view-box; }
+.shoal-m .m-pose { transform-origin: 64px 48px; transform: rotate(-4deg); } /* 头部略微上扬 */
+.shoal-m .m-swim { transform-origin: 64px 48px; }
+.shoal-m .m-tail { transform-origin: 40px 48px; }
+.shoal-m .m-fin-side { transform-origin: 73px 57px; }
+.shoal-m .m-eye { transform-origin: 94px 40px; }
+.shoal-m .m-glint { transform-origin: 94px 40px; }
+.shoal-m .m-fx > * { opacity: 0; }
+/* 领航旗跟着尾巴的节奏飘，晚 0.15 秒 */
+.shoal-m .m-fin-top { transform-origin: 71px 16px; animation: m-flag 1.9s cubic-bezier(.45, 0, .55, 1) .15s infinite; }
+@keyframes m-flag { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.on-dark .shoal-m .m-rim, :root[data-theme="dark"] .shoal-m .m-rim { stroke-opacity: .55; } /* 深色背景：一圈细亮边，身体不沉进黑底 */
+
+/* 待机：慢慢起伏，尾巴轻摆，偶尔眨眼 */
+.shoal-m.s-idle .m-swim { animation: m-bob 4.4s cubic-bezier(.45, 0, .55, 1) infinite; }
+.shoal-m .m-tail { animation: m-tail 1.9s cubic-bezier(.45, 0, .55, 1) infinite; }
+.shoal-m .m-fin-side { animation: m-fin 2.6s cubic-bezier(.45, 0, .55, 1) infinite; }
+.shoal-m .m-eye { animation: m-blink 5.8s infinite; }
+@keyframes m-bob { 50% { transform: translateY(-2.5px); } }
+@keyframes m-tail { 50% { transform: rotate(6deg); } }
+@keyframes m-fin { 50% { transform: rotate(14deg); } }
+@keyframes m-blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+
+/* 在听：眼睛微微放大，胸鳍轻快扇动，嘴前声波 */
+.shoal-m.s-listen .m-eye { animation: none; transform: scale(1.08); }
+.shoal-m.s-listen .m-fin-side { animation-duration: .6s; }
+.shoal-m.s-listen .m-swim { animation: m-bob 2.2s cubic-bezier(.45, 0, .55, 1) infinite; }
+.shoal-m.s-listen .m-wave { animation: m-wave 1.3s cubic-bezier(.2, .7, .3, 1) infinite; }
+.shoal-m.s-listen .m-wave.w2 { animation-delay: .35s; }
+@keyframes m-wave { 0% { opacity: 0; transform: translateX(-3px); } 30% { opacity: .8; } 100% { opacity: 0; transform: translateX(5px); } }
+
+/* 在做：先往后缩一点（预备），再往前冲，缓出收住；嘴边冒泡 */
+.shoal-m.s-work .m-tail { animation-duration: .6s; }
+.shoal-m.s-work .m-swim { animation: m-dash 1.6s infinite; }
+.shoal-m.s-work .m-tail { animation-duration: .35s; } /* 前冲时尾巴加速 */
+.shoal-m.s-work .m-bub { animation: m-bub 1.6s cubic-bezier(.2, .7, .3, 1) infinite; }
+.shoal-m.s-work .m-bub.b2 { animation-delay: .8s; }
+@keyframes m-dash {
+  0% { transform: translateX(0); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  22% { transform: translateX(-4px); animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+  48% { transform: translateX(9px); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  100% { transform: translateX(0); }
+}
+@keyframes m-bub { 0% { opacity: 0; transform: translate(0, 3px); } 25% { opacity: .8; } 100% { opacity: 0; transform: translate(5px, -13px); } }
+
+/* 需要你：身体侧转向镜头（横向收窄 + 头抬起），整只眼睛转向你（左下移、透视收窄），尾巴摆幅减半，嘴换成一条平线（在等你） */
+.shoal-m .m-mouth-flat { opacity: 0; }
+.shoal-m.s-need .m-mouth { opacity: 0; }
+.shoal-m.s-need .m-mouth-flat { opacity: 1; }
+.shoal-m.s-need .m-swim { animation: m-turn 3s cubic-bezier(.45, 0, .55, 1) infinite; }
+.shoal-m.s-need .m-eye { animation: m-gaze 3s cubic-bezier(.45, 0, .55, 1) infinite; }
+.shoal-m.s-need .m-tail { animation-name: m-tail-half; }
+@keyframes m-turn { 0%, 100% { transform: none; } 25%, 75% { transform: rotate(-6deg) scaleX(.86) translateY(-2px); } }
+@keyframes m-gaze { 0%, 100% { transform: none; } 25%, 75% { transform: translate(-2px, 1.5px) scaleX(.85); } }
+@keyframes m-tail-half { 50% { transform: rotate(3deg); } }
+
+/* 做完：蓄力、跃起、落水时压扁一下回弹，水面一道弧（一次性，由脚本加上再移除） */
+.shoal-m.s-done .m-swim { animation: m-leap 1.2s 1 both; }
+.shoal-m.s-done .m-splash { animation: m-splash 1.2s 1 both; }
+.shoal-m .m-splash { transform-origin: 80px 90px; }
+@keyframes m-leap {
+  0% { transform: none; animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  14% { transform: translateY(2px) scale(1.03, .96); animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  42% { transform: translateY(-16px) rotate(-10deg); animation-timing-function: cubic-bezier(.5, 0, .8, .4); }
+  70% { transform: translateY(2px) scale(1.05, .93); animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  100% { transform: none; }
+}
+@keyframes m-splash { 0%, 62% { opacity: 0; transform: scaleX(.6); } 72% { opacity: .8; } 100% { opacity: 0; transform: scaleX(1.1); } }
+
+.shoal-mark { display: block; width: 100%; height: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .shoal-m *, .shoal-m .m-swim { animation: none !important; }
+  .shoal-m.s-listen .m-wave, .shoal-m.s-work .m-bub { opacity: .8; }
+}

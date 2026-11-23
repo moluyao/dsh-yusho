@@ -1,0 +1,12 @@
+{
+  "pack": "sho",
+  "title": "Sho 酱",
+  "items": [
+    { "name": "你好", "file": "stickers/hi.webp", "moods": ["打招呼", "开心", "好久不见"] },
+    { "name": "收到", "file": "stickers/got-it.webp", "moods": ["明白", "答应", "在听"] },
+    { "name": "马上办", "file": "stickers/on-it.webp", "moods": ["干劲", "着急", "出发"] },
+    { "name": "疑惑", "file": "stickers/huh.webp", "moods": ["不懂", "好奇", "害羞"] },
+    { "name": "耶", "file": "stickers/yay.webp", "moods": ["成功", "庆祝", "超开心"] },
+    { "name": "干饭", "file": "stickers/eat.webp", "moods": ["饿", "吃东西", "满足"] }
+  ]
+}

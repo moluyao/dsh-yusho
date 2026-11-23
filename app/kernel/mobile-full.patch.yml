@@ -1,0 +1,126 @@
+# 鱼Sho 手机版：完整 DSH 底座（官方 sdk 配置 = dsh-base + dsh-sdk-app，工具默认全开）上的手机补丁，再加 DSH 网页宿主给界面用。
+# 原则：有用的都留下，只关掉手机上跑不了的（开子进程、终端、本机沙盒、用 pnpm 装插件、打开电脑上的程序）。
+
+# ── 关掉：要开子进程 / 终端 / 本机沙盒的 ──
+- id: subprocess
+  disabled: true
+- id: sandbox
+  disabled: true
+- id: bash-sandbox
+  disabled: true
+- id: pwsh-sandbox
+  disabled: true
+- id: tool-bash
+  disabled: true
+- id: tool-pwsh
+  disabled: true
+- id: tool-jobs
+  disabled: true
+- id: ptc-runtime
+  disabled: true
+- id: workflow-ptc
+  disabled: true
+- id: tool-executor-ptc
+  disabled: true
+- id: plugin-manager
+  disabled: true
+- id: tool-plugin-manager
+  disabled: true
+- id: otel
+  disabled: true
+- id: session-telemetry-otel
+  disabled: true
+
+# ── 手机没有子进程：工作区变更跟踪（用 git）和依赖它的成果面板先关掉 ──
+- id: workspace-changes
+  disabled: true
+
+# ── 加上：手机上的 shell 占位（审批等插件依赖 ctx.shell；不执行命令，提示交给电脑）、派活工具 ──
+- insert:
+    - id: phone-shell
+      name: '@local/shoal-mobile/shell'
+    - id: shoal-mobile
+      name: '@local/shoal-mobile'
+
+# ── 加上：DSH 网页宿主（HTTP + 前端插件加载），界面就是装在它上面的前端插件 ──
+- insert:
+    - id: webserver
+      name: '@deepseek-ai/dsh-host-webserver'
+      config:
+        host: 127.0.0.1
+        port: !!js Number(process.env.SHOAL_WEB_PORT || 8781)
+    - id: client-modules
+      name: '@deepseek-ai/dsh-client-modules'
+    - id: connection
+      name: '@deepseek-ai/dsh-client-connection'
+      config:
+        trustedHosts: []
+
+
+# ── 这两个要子进程（文件内容搜索调用 ripgrep；工作流要 PTC 运行时），手机上关掉；以后可以换纯 JS 的搜索 ──
+- id: tool-fs-search
+  disabled: true
+- id: tool-workflow
+  disabled: true
+
+# ── 文件：只能动 App 自己的工作目录 ──
+- id: sandbox-policy
+  config:
+    mode: workspace-write
+    workspaceRoot: !!js process.env.SHOAL_WORKSPACE
+
+# ── 人设 ──
+- id: system-prompt
+  config:
+    includeHarnessIdentity: false
+    includeRuntimeContext: false
+    personaPrefix: >-
+      你是用户的个人助理，住在用户手机上的「鱼Sho」App 里。说中文，先给结论。
+      会改东西的事先跟用户确认。你可以上网查资料、读写 App 里的文件、记待办、设提醒和定时任务、用技能、派子 Agent。
+      手机上不能执行命令行。写代码、改项目、跑测试这类手机上做不了的活，用 dispatch_to_computer 交给用户电脑上的 Agent（Codex、Claude Code、DSH），
+      做完把结果用一两句话告诉用户。电脑上的 Agent 要权限时，用户会在手机上自己批，你不替用户批。
+      用户的话前面会有一段“App 附注”：你的人设、此刻的状态、相关设定。照着它的语气说话；它不是用户说的，不要提到它，也不要复述。
+
+# ── 模型和密钥：覆盖底座里已有的两行（不重复插入）。密钥只在 App 私有目录的凭证文件里（SHOAL_MODEL_KEY）──
+- id: credentials
+  config:
+    path: !!js process.env.SHOAL_CRED_PATH
+    watch: false
+- id: llm-pi-ai
+  config:
+    providers:
+      shoal:
+        displayName: !!js process.env.SHOAL_MODEL_LABEL
+        apiKeyEnv: SHOAL_MODEL_KEY
+        api: openai-completions
+        baseURL: !!js process.env.SHOAL_MODEL_URL
+        models:
+          - id: !!js process.env.SHOAL_MODEL_ID
+            name: !!js process.env.SHOAL_MODEL_ID
+            contextWindow: 128000
+            maxTokens: 32000
+
+# ── 权限：默认“能写 App 工作目录”（工作目录里写笔记不用每次问）；要写外面、要提权时才问用户（进“需要你”）──
+- id: permission
+  config:
+    presets:
+      read-only:
+        sandbox: read-only
+        approval: ask
+      workspace-write:
+        sandbox: workspace-write
+        approval: ask
+    defaultPreset: workspace-write
+
+# ── 界面：DSH 的前端外壳 + 渲染器 + 鱼Sho 手机版界面插件（注册 root 插槽，提供底栏布局）。不装 DSH 自己的桌面布局和各个 ui-* 插件
+- insert:
+    - id: web-runtime
+      name: '@deepseek-ai/dsh-web-app'
+      config:
+        openBrowser: false
+        printUrl: true
+        surfaceContext: false
+    - id: ui-renderer
+      name: '@deepseek-ai/dsh-client-ui-renderer'
+    - id: yusho-ui
+      name: '@local/yusho-ui'

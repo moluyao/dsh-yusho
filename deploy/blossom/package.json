@@ -1,0 +1,10 @@
+{
+  "name": "shoal-blossom",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Shoal 的最小 Blossom 文件服务（存放客户端加密后的文件）",
+  "license": "MIT",
+  "main": "server.mjs",
+  "dependencies": { "nostr-tools": "2.26.1" }
+}
