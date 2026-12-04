@@ -1,0 +1,21 @@
+# 鱼Sho 插件版：装进哪个 DSH 配置（一般是 web），就往那个配置里加这些行。DSH 自己的东西一样都不关。
+#   1. dsh-yusho：在 DSH 进程里起鱼Sho 内核（寄住模式），模型用 DSH 的默认模型
+#   2. DSH 自己的 SDK 服务（JSON-RPC），不走标准输入输出，走和内核之间的内存管道。
+#      不用 DSH 的 dsh-sdk-app（它解析命令行、标准输入一关就退出进程）：它要发的“可以开始了”由 dsh-yusho 发
+#   3. 鱼Sho 的后端插件（派活工具、/api/yusho 转发）、每件任务的“工作秘书 / 交给谁”上下文。
+#      电脑版界面是这个包自己的前端（package.json 的 dsh.client），跟着 dsh-yusho 那一行加载
+- insert:
+    - id: dsh-yusho
+      name: 'dsh-yusho'
+    - id: yusho-sdk-jsonrpc-server
+      name: '@deepseek-ai/dsh-sdk-jsonrpc-server'
+      inject: [sdkAppStartup, loader]
+      config:
+        input: !!js "(globalThis.__yushoPipes ??= (() => { const { PassThrough } = process.getBuiltinModule('node:stream'); return { toDsh: new PassThrough(), fromDsh: new PassThrough() } })()).toDsh"
+        output: !!js "(globalThis.__yushoPipes ??= (() => { const { PassThrough } = process.getBuiltinModule('node:stream'); return { toDsh: new PassThrough(), fromDsh: new PassThrough() } })()).fromDsh"
+        exit: !!js "(code) => console.error('[鱼Sho] SDK 接口要退出（插件版忽略）', code)"
+        processEvents: !!js "new (process.getBuiltinModule('node:events').EventEmitter)()"
+    - id: yusho-shoal-mobile
+      name: 'dsh-yusho/shoal-mobile'
+    - id: yusho-session-context
+      name: 'dsh-yusho/session-context'

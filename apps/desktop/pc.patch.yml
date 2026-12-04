@@ -1,0 +1,83 @@
+# 鱼Sho 电脑版：完整 DSH 网页版（官方 web 配置 = dsh-base + dsh-web-app）上的补丁。
+# 原则（11-26 定）：在 DSH 上面升级，不阉割 DSH。所以这里只“加”，不关 DSH 的任何功能：
+#   1. 加 DSH 自己的 SDK 服务（JSON-RPC）：鱼Sho 内核（launcher.mjs，和手机同一份）经它开会话、跑助理和工作秘书；
+#      这些会话和网页版里的会话在同一个库里，左栏“任务”里看得到。
+#   2. 加鱼Sho 的后端插件（派活工具、/api/yusho 转发）和电脑版界面插件（@local/yusho-pc）。
+#   3. 网页地址、端口、凭证文件按鱼Sho 的来；不自动打开浏览器（由外壳或测试脚本打开）。
+
+- insert:
+    - id: sdk-app-startup
+      name: '@deepseek-ai/dsh-sdk-app'
+      config:
+        profile: web
+    - id: sdk-jsonrpc-server
+      name: '@deepseek-ai/dsh-sdk-jsonrpc-server'
+      inject: [sdkAppStartup, loader]
+
+- insert:
+    - id: shoal-mobile
+      name: '@local/shoal-mobile'
+    - id: yusho-pc
+      name: '@local/yusho-pc'
+    # 每件任务的“工作秘书”“交给谁”：作为运行时上下文交给模型（不往对话里插文字），见 shoal-mobile/lib/session-context.js
+    - id: yusho-session-context
+      name: '@local/shoal-mobile/session-context'
+
+# 鱼Sho 官方插件「登录与安全」（原 dsh-web-login）：网页版放到公网时的访问密码、登录页、IP 封禁、访问记录。
+# 电脑上不用（只有本机能打开）；服务器版 yusho 命令在放到公网（--public-url）或加了 --login 时设 YUSHO_WEB_LOGIN=1 打开。
+# 密码哈希和记录在数据目录（YUSHO_WEB_LOGIN_DIR）；密码用 yusho password 设
+- insert:
+    - id: yusho-web-login
+      name: '@local/yusho-web-login'
+      disabled: !!js "process.env.YUSHO_WEB_LOGIN !== '1'"
+
+# 网页启动参数：DSH 自己的 web-startup 从命令行读，可鱼Sho 的内核是在进程里起 DSH 的，命令行会被 SDK 那一行抢先解析（不认 --port 等就报错）。
+# 换成鱼Sho 的同名服务（@local/shoal-mobile/web-startup），值从环境变量来：yusho 命令把 --host / --port / --public-url / --trusted-host / --tls-* 换成这些变量。
+# 电脑版、开发时不设，就是本机 127.0.0.1 和 SHOAL_WEB_PORT
+- id: web-startup
+  disabled: true
+- insert:
+    - id: yusho-web-startup
+      name: '@local/shoal-mobile/web-startup'
+
+- id: webserver
+  config:
+    host: !!js ctx.webStartup.host ?? '127.0.0.1'
+    port: !!js ctx.webStartup.port ?? Number(process.env.SHOAL_WEB_PORT || 8791)
+    tls: !!js ctx.webStartup.tls
+    compression: gzip
+    compressionLevel: 1
+    compressionThresholdBytes: 1024
+
+- id: web-runtime
+  config:
+    publicUrl: !!js ctx.webStartup.publicUrl
+    surfaceContext: true
+    openBrowser: false
+    printUrl: true
+
+# 模型密钥：鱼Sho 的模型设置写在 App 自己的凭证文件里（和手机一样），不碰 ~/.dsh
+- id: credentials
+  config:
+    path: !!js process.env.SHOAL_CRED_PATH
+    watch: false
+# 模型只配一次（v6 设计）：DSH 的任务和 Sho 酱用同一个模型列表，由鱼Sho 内核算好
+- id: llm-pi-ai
+  config:
+    providers: !!js JSON.parse(process.env.SHOAL_PROVIDERS || '{}')
+# DSH 自己新开的会话（左栏“任务”）默认用鱼Sho 里在用的那个模型
+- id: agent-default-model
+  config:
+    provider: !!js process.env.SHOAL_DEFAULT_PROVIDER || 'shoal'
+    model: !!js process.env.SHOAL_MODEL_ID || 'none'
+    # 会思考的模型要带一档思考深度，不然 DSH 当作没选模型（launcher.mjs 算好放在 SHOAL_MODEL_EFFORT）
+    reasoningEffort: !!js process.env.SHOAL_MODEL_EFFORT || undefined
+
+# 品牌：独立电脑版叫“鱼Sho”。DSH 官方的鲸鱼标志和字样由 @local/yusho-pc 换成 Sho 酱（只关这一行，DSH 别的界面都不动）
+- id: ui-brand-official
+  disabled: true
+
+# 测试时（设了 YUSHO_PC_DOCS）：DSH 的“默认工作区”放进测试目录，不用你“文档”里的 deepseek-harness 文件夹。正式版不设，跟 DSH 一样
+- id: workspace-controller
+  config:
+    documentsDirectory: !!js process.env.YUSHO_PC_DOCS || undefined

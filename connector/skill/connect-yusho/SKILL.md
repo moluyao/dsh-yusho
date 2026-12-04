@@ -7,34 +7,41 @@ description: 帮用户把这台电脑连到手机上的“鱼Sho”App：装上�
 
 你（Agent）要做的：装好鱼Sho 连接器，把它跑起来，打开它的网页。**扫码和核对指纹必须由用户本人做，你不能替他确认。**
 
-鱼Sho 连接器是开源的（MIT，npm 包 `yusho-connect`）。它在这台电脑后台运行，只听用户扫码配对过的手机，只在自己的工作目录（默认 `~/YushoWork`）里干活，只驱动这台电脑上**已经登录**的 Codex / Claude Code / DSH，不读、不存、不转发任何账号密钥。消息经中继端到端加密。
+鱼Sho 连接器是开源的（MIT，源码 https://github.com/moluyao/dsh-yusho-skill ，安装包在 npm：`@yusho/dsh-yusho-connect`）。它在这台电脑后台运行，只听用户扫码配对过的手机，只在自己的工作目录（默认 `~/YushoWork`）里干活，只驱动这台电脑上**已经登录**的 Codex / Claude Code / DSH，不读、不存、不转发任何账号密钥。消息经中继端到端加密。
 
 ## 1. 先检查
 
 - `node -v` 要 22 或更新。没有 Node 或版本太低：停下，告诉用户去 https://nodejs.org 装 LTS 版，别替他装系统软件。
-- 这台电脑上至少有一个能用的 Agent：Codex（有 `codex` 命令或 `~/.codex/auth.json`）、Claude Code（有 `claude` 命令或 `~/.claude.json`）、DSH（有 `dsh` 命令）。一个都没有：停下，告诉用户先装好并登录一个。
+- 这台电脑上至少有一个能用的 Agent：Codex（有 `codex` 命令或 `~/.codex/auth.json`）、Claude Code（命令行版：有 `claude` 命令，或 `~/.claude/.credentials.json`；只在 Claude 桌面 App 里登录过的不算）、DSH（有 `dsh` 命令）。一个都没有：停下，告诉用户先装好并登录一个。
+- 用户手机上要有鱼Sho App（现在还在内测，没有公开下载）。没有的话告诉用户，先别装。
 
 ## 2. 装
+
+先看以前有没有装过旧名字的连接器（`dsh-yusho-skill`，0.1.7 起改名 `@yusho/dsh-yusho-connect`）：`npm ls -g dsh-yusho-skill` 能看到它，或者 DSH 的 profile 里有它，就先删掉（配对、设置都存在 `~/.yusho-connect`，删包不影响）：
+
+```
+yusho-connect stop
+npm uninstall -g dsh-yusho-skill
+dsh plugin --profile web remove dsh-yusho-skill
+```
+
+（只跑对应装法的那行。新旧两个一起装着，DSH 侧栏会出现两个“鱼Sho”。）
 
 用户在用 DSH 网页版（有 `dsh` 命令，而且平时在浏览器里用 DSH）：
 
 ```
-dsh plugin --profile web add yusho-connect
+dsh plugin --profile web add @yusho/dsh-yusho-connect --registry=https://registry.npmmirror.com
 ```
 
-装完让用户重启 DSH 网页版，侧栏会多一个“🐟 鱼Sho”，点开就是连接页面。然后跳到第 4 步。
+装完让用户重启 DSH 网页版，侧栏会多一个“鱼Sho”，点开就是连接页面。然后跳到第 4 步。
 
 其他情况：
 
 ```
-npm install -g yusho-connect
+npm install -g @yusho/dsh-yusho-connect --registry=https://registry.npmmirror.com
 ```
 
-在中国大陆、装得很慢或失败，换国内镜像再装一次：
-
-```
-npm install -g yusho-connect --registry=https://registry.npmmirror.com
-```
+安装包在 npm 上，从国内镜像下，不需要 npm 账号、不用翻墙。在海外、镜像慢的话，去掉 `--registry=...` 再装一次。
 
 ## 3. 启动
 

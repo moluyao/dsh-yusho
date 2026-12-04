@@ -1,0 +1,25 @@
+{
+  "name": "@local/yusho-web-login",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "鱼Sho 官方插件「登录与安全」：网页版放到公网时的访问密码、登录页、IP 封禁和访问记录（服务器版用；电脑上不用开）",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": {
+      "default": "./dsh-web-login.mjs"
+    },
+    "./store": {
+      "default": "./login-store.mjs"
+    },
+    "./client": {
+      "default": "./lib/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "client": {
+      "platform": "web"
+    }
+  }
+}

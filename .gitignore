@@ -1,16 +1,30 @@
 node_modules/
+.deps/
+.tools/
 build/
 .gradle/
 .cxx/
 .idea/
 local.properties
 *.apk
-app/android/app/src/main/jniLibs/
-app/android/app/src/main/assets/kernel.zip
-app/kernel/stage/
-app/kernel/data-*/
-deploy/skills-catalog/out/
+*.aab
+*.jks
+*.keystore
 .env*
 identity.json
 *.pem
-app/android/app/src/main/cpp/include/node/
+
+# 构建时生成
+apps/mobile/android/project/app/src/main/jniLibs/
+apps/mobile/android/project/app/src/main/assets/kernel.zip
+apps/mobile/android/project/app/src/main/assets/channel.txt
+apps/mobile/android/project/app/src/main/cpp/include/node/
+apps/mobile/android/project/app/src/main/res/mipmap/ic_launcher.webp
+apps/mobile/android/project/app/src/main/res/drawable-nodpi/ic_launcher_*.png
+apps/mobile/app/stage/
+apps/mobile/app/yusho-ui/lib/client.js
+apps/desktop/yusho-pc/lib/client.js
+
+# 本机测试数据
+apps/mobile/app/data-*/
+apps/mobile/app/traces/

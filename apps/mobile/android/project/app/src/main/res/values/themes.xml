@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 鱼Sho 的窗口主题：一打开就是深海色，接着是我们自己的深海开屏，进 App 后状态栏换回浅色（见 MainActivity.barsDark） -->
+<resources>
+    <style name="Theme.Yusho" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/yusho_deep</item>
+        <item name="android:statusBarColor">@color/yusho_deep_top</item>
+        <item name="android:navigationBarColor">@color/yusho_deep</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <color name="yusho_deep_top">#FF1C3C9E</color>
+    <color name="yusho_deep">#FF0B1D5C</color>
+</resources>

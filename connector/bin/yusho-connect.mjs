@@ -59,7 +59,9 @@ if (cmd === 'serve') {
   await serve({ home: HOME }).catch(fail)
 } else if (cmd === 'stop') {
   const s = await running(); if (!s) { say('连接器没在后台运行。'); process.exit(0) }
-  await call(s, 'quit', {}).catch(() => {}); say('已停止。手机暂时连不上这台电脑。')
+  await call(s, 'quit', {}).catch(() => {})
+  for (let i = 0; i < 40 && alive(s.pid); i++) await wait(250) // 等它真的退出，紧接着再启动才不会撞上旧的
+  say('已停止。手机暂时连不上这台电脑。')
 } else if (cmd === 'status') {
   const s = await running(), st = s ? await call(s, 'status') : null
   const lk = readJ('running.json'), elsewhere = !s && lk && alive(lk.pid) ? lk.owner : null
@@ -83,8 +85,8 @@ if (cmd === 'serve') {
   else { const x = d.find((y) => arg && y.pk.startsWith(String(arg).toLowerCase())); if (!x) fail('没有这部手机'); x.revoked = Date.now(); fs.writeFileSync(path.join(HOME, 'devices.json'), JSON.stringify(d, null, 1)); say('已断开 ' + x.label + '。') }
 } else if (!cmd || cmd === 'open' || cmd === 'pair') {
   say('正在启动鱼Sho 连接器…')
-  const s = await ensure().catch(fail)
-  let st = await call(s, 'status')
+  let s = await ensure().catch(fail), st
+  try { st = await call(s, 'status') } catch { s = await ensure().catch(fail); st = await call(s, 'status').catch(fail) } // 刚好碰上旧的在退出：再起一次
   if (!st.pairing && (cmd === 'pair' || !st.devices.some((d) => !d.revoked)) && st.number) { await call(s, 'pair', {}).catch(() => {}); st = await call(s, 'status') }
   const url = `http://127.0.0.1:${s.port}/?t=${s.token}`
   if (!flag('--no-open')) openBrowser(url)

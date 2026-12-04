@@ -1,0 +1,150 @@
+/* chat.css：12-01 用户第二轮反馈（chat）
+   会话页（chats.js）的样式补丁，排在 pc.css 后面。规则：
+   - 形状只有两档：可点的控件（按钮、输入、芯片、菜单行）8px（DSH --dsw-radius-sm）；装内容的（气泡、卡片、输入框、浮层）12px（--dsw-radius-md，v6 的卡片）
+   - 颜色只用 DSH 的 --dsw-alias-*（深色、皮肤跟着换）；主色气泡用鱼Sho 的 --brand-fill（会话里“我”的气泡全 App 一个颜色）
+   - 头像：人圆，Agent（工作秘书、电脑上的 Agent、群）圆角方 25%，到哪都一样 */
+
+/* ── 所有聊天：气泡、图片、头像形状统一 */
+.yu-pc .yu .dk-chat .bub { border-radius: var(--dsw-radius-md, 12px); }
+.yu-pc .yu .dk-chat .msgrow:not(.me) .bub, .yu-pc .yu .dk-chat .msgrow:not(.me) .bub.agentbub { background: var(--dsw-alias-bg-module-platform, #f5f6f7); color: var(--dsw-alias-label-primary); }
+.yu-pc .yu .dk-chat .mimg { border-radius: var(--dsw-radius-md, 12px); background: var(--dsw-alias-bg-module-platform, #f5f6f7); }
+.yu-pc .yu .dk-chat .mimg.ph { color: var(--dsw-alias-label-tertiary); font-size: 12px; }
+.yu-pc .yu .dk-chat .mav > .av, .yu-pc .yu .dk-chat .mav .av img { border-radius: 50%; }
+.yu-pc .yu .dk-chat .mav > .av.sho, .yu-pc .yu .dk-chat .mav > .av.sho img,
+.yu-pc .yu .dk-chat .mav .agentav, .yu-pc .yu .dk-chat .mav > img { border-radius: 25% !important; }
+/* 没照片的人：首字白字，底色由 chats.js 按首字补上（和列表 DkAv 同一套色） */
+.yu-pc .yu .dk-chat .av[data-tint] { color: #fff; font-weight: 600; }
+.yu-pc .yu .dk-chat .bub.doing .agentav, .yu-pc .yu .dk-chat .bub.doing .av { width: 20px; height: 20px; border-radius: 25%; flex: none; }
+
+/* ── 输入框：一个 12px 圆角的框，工具按钮 32 / 8；发送按钮 32 方圆角，图标正中 */
+.yu-pc .yu .dk-chat .composer.pcc { border-radius: var(--dsw-radius-md, 12px) !important; background: var(--dsw-alias-bg-base); box-shadow: 0 0 0 1px var(--dsw-alias-border-l2) !important; border: 0 !important; transition: box-shadow .15s; }
+.yu-pc .yu .dk-chat .composer.pcc:focus-within { box-shadow: 0 0 0 1px var(--dsw-alias-border-l4, rgba(0,0,0,.16)) !important; }
+.yu-pc .yu .dk-chat .pcc-bar { align-items: center; min-height: 32px; }
+.yu-pc .yu .dk-chat .pcc-bar .ib { width: 32px; height: 32px; min-width: 32px; border-radius: var(--dsw-radius-sm, 8px); color: var(--dsw-alias-label-secondary); }
+.yu-pc .yu .dk-chat .pcc-bar .ib:hover, .yu-pc .yu .dk-chat .pcc-bar .ib.on { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.yu-pc .yu .dk-chat .pcc-tip { color: var(--dsw-alias-label-tertiary); }
+/* 发送：以前是 inline-grid，按钮里还剩一个字号 0 的“发送”文字节点，网格多出一行，图标被挤到上半截。改成 flex：那个空文字宽高都是 0，图标就在正中 */
+.yu-pc .yu .dk-chat .pcc-send, .yu-pc .yu .pcc-send { display: inline-flex !important; align-items: center !important; justify-content: center !important; align-self: center !important; line-height: 0 !important; width: 32px !important; height: 32px !important; min-height: 32px !important; padding: 0 !important; margin: 0 !important; border-radius: var(--dsw-radius-sm, 8px) !important; font-size: 0 !important; gap: 0 !important; }
+.yu-pc .yu .pcc-send svg { display: block; flex: none; }
+.yu-pc .yu .pcc-send:disabled { background: var(--dsw-alias-bg-module-platform, #f5f6f7) !important; color: var(--dsw-alias-label-tertiary) !important; opacity: 1 !important; }
+
+/* ── @ 候选：从输入框上沿弹出的菜单（DSH 下拉菜单的样子：浮层底、细描边 + 柔和阴影、12 圆角，行 32 / 8 圆角，外圆角 = 行圆角 + 内边距 4） */
+.yu-pc .yu .dk-chat .composerwrap { position: relative; }
+.yu-pc .yu .dk-chat .composerwrap > .mentions {
+  position: absolute; z-index: 30; bottom: calc(100% + 6px); left: max(28px, calc((100% - 820px) / 2)); width: 300px; max-width: calc(100% - 56px); max-height: 296px; overflow: auto;
+  margin: 0 !important; padding: 4px; border: 0; border-radius: var(--dsw-radius-md, 12px);
+  background: var(--dsw-alias-bg-layer-2, #fff);
+  box-shadow: var(--dsw-elevation-prominent, 0 0 0 .5px rgba(0,0,0,.12), 0 3px 8px rgba(0,0,0,.04), 0 0 20px rgba(0,0,0,.05));
+  transform-origin: bottom left; animation: dk-mention-in .13s cubic-bezier(.2, .8, .2, 1);
+}
+.yu-pc .yu .dk-chat .composerwrap > .mentions.dk-off { display: none; }
+@keyframes dk-mention-in { from { opacity: 0; transform: translateY(4px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .yu-pc .yu .dk-chat .composerwrap > .mentions { animation: none; } }
+.yu-pc .yu .dk-chat .mentions .sec { margin: 0; padding: 6px 8px 2px; font-size: 12px; font-weight: 500; color: var(--dsw-alias-label-tertiary); }
+.yu-pc .yu .dk-chat .mentions > div + div { margin-top: 4px; padding-top: 4px; border-top: .5px solid var(--dsw-alias-border-l2); }
+.yu-pc .yu .dk-chat .mrow { display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; min-height: 32px; padding: 0 8px; border: 0; border-radius: var(--dsw-radius-sm, 8px); background: none; color: var(--dsw-alias-label-primary); font-size: 13px; text-align: left; cursor: pointer; }
+.yu-pc .yu .dk-chat .mrow:hover, .yu-pc .yu .dk-chat .mrow.kb { background: var(--dsw-alias-interactive-bg-hover); }
+.yu-pc .yu .dk-chat .mrow:focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); outline-offset: -2px; }
+.yu-pc .yu .dk-chat .mrow > .av, .yu-pc .yu .dk-chat .mrow > img, .yu-pc .yu .dk-chat .mrow > .agentav { width: 22px !important; height: 22px !important; min-width: 22px; flex: none; font-size: 11px; }
+.yu-pc .yu .dk-chat .mrow > .av { border-radius: 50%; }
+.yu-pc .yu .dk-chat .mrow > .av.sho, .yu-pc .yu .dk-chat .mrow > .av.sho img, .yu-pc .yu .dk-chat .mrow > img, .yu-pc .yu .dk-chat .mrow > .agentav { border-radius: 25% !important; }
+/* 名字和小字排一行（菜单行只有 32 高），小字省略 */
+.yu-pc .yu .dk-chat .mrow > span:not(.av) { display: flex; align-items: baseline; gap: 6px; min-width: 0; flex: 1; }
+.yu-pc .yu .dk-chat .mrow b { font-weight: 500; white-space: nowrap; }
+.yu-pc .yu .dk-chat .mrow small { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; color: var(--dsw-alias-label-tertiary); }
+
+/* ── 工作秘书对话（一对一和 Agent 说话，排法向 DSH 自己的对话靠）：
+   谁在说话页头已经写了（头像 + 名字），每条回答旁边不再放她的头像；回答是正文（不套气泡），
+   计划、要你批的卡片、报错都是 12 圆角的白卡片；你说的话是右边的主色气泡 */
+.yu-pc .yu .dk-chat-work .ans > .chatav { display: none; }
+.yu-pc .yu .dk-chat-work .ans { gap: 0; }
+.yu-pc .yu .dk-chat-work .anscol .bub:not(.me) { background: none !important; padding: 0; border-radius: 0; color: var(--dsw-alias-label-primary); line-height: 1.7; }
+.yu-pc .yu .dk-chat-work .turn { gap: 8px; }
+.yu-pc .yu .dk-chat-work .turn + .turn { margin-top: 20px; }
+.yu-pc .yu .dk-chat-work .turn > .bub.me, .yu-pc .yu .dk-chat-work .bub.me { align-self: flex-end; max-width: min(560px, 76%); padding: 8px 12px; border-radius: var(--dsw-radius-md, 12px); background: var(--brand-fill); color: var(--on-brand); }
+.yu-pc .yu .dk-chat-work .bub.doing { background: none !important; padding: 0 !important; box-shadow: none; }
+.yu-pc .yu .dk-chat-work .bub.doing small, .yu-pc .yu .dk-chat-work .livest { color: var(--dsw-alias-label-tertiary); font-size: 12px; }
+.yu-pc .yu .dk-chat-work .lab { color: var(--dsw-alias-label-tertiary); font-size: 12px; font-weight: 500; }
+.yu-pc .yu .dk-chat-work .stepsum { height: 28px; padding: 0 8px; margin-left: -8px; border-radius: var(--dsw-radius-sm, 8px); color: var(--dsw-alias-label-tertiary); font-size: 12px; }
+.yu-pc .yu .dk-chat-work .stepsum:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-secondary); }
+.yu-pc .yu .dk-chat-work .ansacts { margin: 0 0 0 -6px; }
+.yu-pc .yu .dk-chat-work .ansacts .speakbtn { width: 28px; height: 28px; min-width: 28px; min-height: 28px; padding: 0; display: inline-grid; place-items: center; border-radius: var(--dsw-radius-sm, 8px); color: var(--dsw-alias-label-tertiary); }
+.yu-pc .yu .dk-chat-work .ansacts .speakbtn:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+/* 卡片：一种样子 */
+.yu-pc .yu .dk-chat-work .plan:not(.compact), .yu-pc .yu .dk-chat-work .card, .yu-pc .yu .dk-chat-work .errnote {
+  margin-left: 0; border-radius: var(--dsw-radius-md, 12px) !important; background: var(--dsw-alias-bg-base) !important; box-shadow: 0 0 0 1px var(--dsw-alias-border-l2) !important; border: 0 !important;
+}
+.yu-pc .yu .dk-chat-work .plan.compact { margin-left: 0; padding: 0; }
+.yu-pc .yu .dk-chat-work .card.need { box-shadow: 0 0 0 1px color-mix(in srgb, var(--dsw-alias-state-warn-primary, #f59e0b) 45%, transparent) !important; }
+.yu-pc .yu .dk-chat-work .btn { min-height: 32px; height: 32px; padding: 0 12px; border-radius: var(--dsw-radius-sm, 8px); font-size: 13px; }
+.yu-pc .yu .dk-chat-work .chip { border-radius: var(--dsw-radius-sm, 8px); }
+.yu-pc .yu .dk-chat-work .rowic { border-radius: var(--dsw-radius-sm, 8px); }
+
+/* ── 右栏：群成员（大群折叠 + 搜索）、工作秘书帮忙管群 */
+.yu-pc .dk-psearch { padding: 6px 14px; border-top: 1px solid var(--dk-line2); }
+.yu-pc .dk-psearch .dk-search { margin: 0; }
+.yu-pc .dk-sec .dk-pmore { border-top: 1px solid var(--dk-line2); color: var(--dsw-alias-label-secondary); cursor: pointer; }
+.yu-pc .dk-sec .dk-pmore:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.yu-pc .dk-sec .dk-pmore > .i { width: 15px; height: 15px; color: var(--dsw-alias-label-tertiary); }
+.yu-pc .dk-amode { padding: 10px 14px 12px; border-top: 1px solid var(--dk-line2); }
+.yu-pc .dk-amode + .dk-kv { border-top: 1px solid var(--dk-line2); }
+.yu-pc .dk-amode-k { display: block; font-size: 13px; color: var(--dsw-alias-label-primary); margin-bottom: 8px; }
+.yu-pc .yu .dk-amode .dk-seg { margin: 0; display: flex; }
+.yu-pc .yu .dk-amode .dk-seg button { flex: 1 1 0; min-width: 0; white-space: nowrap; }
+.yu-pc .yu .dk-amode .dk-seg button:disabled { cursor: default; }
+.yu-pc .dk-amode-hint { margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: var(--dsw-alias-label-tertiary); }
+/* 图片过期（服务器只留 30 天，内核回 410 expired）：共享的 MediaImg 加上 .gone 类后就是这个样子——细框、灰字，不再像“还在下载” */
+.yu-pc .yu .dk-chat .mimg.ph.gone { background: none; box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l2); color: var(--dsw-alias-label-tertiary); gap: 4px; text-align: center; padding: 8px; }
+
+/* ── 12-02 复审 ── */
+/* 1) 输入框底栏：图标 + 提示 + 发送。中栏窄了（右栏开着、1100 宽）提示先缩、再藏，发送永远在框里 */
+.yu-pc .dk-main { container-type: inline-size; container-name: dkmain; }
+.yu-pc .dk-chat .pcc-bar { min-width: 0; flex-wrap: nowrap; overflow: hidden; }
+.yu-pc .dk-chat .pcc-bar > .pcc-tip { min-width: 0; flex: 0 1 auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.yu-pc .dk-chat .pcc-bar > .pcc-send, .yu-pc .dk-chat .pcc-bar > .ib { flex: none; }
+@container dkmain (max-width: 520px) { .yu-pc .dk-chat .pcc-bar > .pcc-tip { display: none; } }
+@container dkmain (max-width: 360px) { .yu-pc .dk-chat .pcc-bar > .ib:nth-of-type(n+4):not(.pcc-at) { display: none; } }
+/* 2) 消息里发言人的名字不换行（窄的时候“工作秘书”被挤成两行竖排） */
+.yu-pc .dk-chat .who, .yu-pc .dk-chat .pcwho, .yu-pc .dk-chat .agentwho { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+/* 3) 页头模型标签里的小绿点：手机的 .dot（未读角标，绝对定位）漏进来了，跑到窗口外 */
+.yu-pc .dk-hchip .dot { position: static !important; width: 7px !important; height: 7px !important; min-width: 0 !important; padding: 0 !important; border-radius: 50% !important; flex: none; }
+/* 4) “想记住的事”卡片：助理页中栏和“需要你”里已经有了，聊天窗口里不再出现一份 */
+.yu-pc .dk-chat .needs > .card:has(.needt use[href="#i-brain"]) { display: none !important; }
+
+/* 12-02 圈子：群头像（名字首字 + 底色）、动态分类的图标、页头“只看真人写的” */
+.yu-pc .dk-av.dk-gini { display: grid; place-items: center; color: #fff; font-weight: 600; border-radius: 25%; }
+.yu-pc .dk-av.dk-gini.sm { font-size: 13px; } .yu-pc .dk-av.dk-gini.md { font-size: 15px; } .yu-pc .dk-av.dk-gini.lg { font-size: 26px; }
+.yu-pc .dk-feedic { width: 28px; height: 28px; border-radius: var(--dsw-radius-sm, 8px); display: grid; place-items: center; background: var(--dsw-alias-bg-multi-select, #f5f6f7); color: var(--dsw-alias-label-secondary); flex: none; }
+.yu-pc .dk-feedic svg { width: 16px; height: 16px; }
+.yu-pc .dk-row.on .dk-feedic { background: var(--dsw-alias-button-primary-fill, #3a58ee); color: #fff; }
+.yu-pc .dk-chipbtn { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border: 1px solid var(--dsw-alias-border-l2, rgba(0,0,0,.12)); border-radius: 14px; background: none; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; cursor: pointer; }
+.yu-pc .dk-chipbtn svg { width: 14px; height: 14px; }
+.yu-pc .dk-chipbtn:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.yu-pc .dk-chipbtn.on { border-color: transparent; background: var(--dsw-alias-interactive-bg-hover-accent, rgba(58,88,238,.12)); color: var(--dsw-alias-brand-text, #3a58ee); font-weight: 500; }
+/* 电脑版动态里不再出现手机那排筛选胶囊（分类在左栏，“只看真人”在页头） */
+.yu-pc .dk-feed > .chips.filt { display: none !important; }
+
+/* 12-03 会话列表：工作秘书、助理、Agent、群、好友每一行同一个样——
+   头像框固定 40×40（DkShoAv / DkGAgAv / DkAgAv / DkGroupAv / DkAv 外面包的层不同，一律在这个框里居中，不靠各自的尺寸凑），
+   名字 13/500、一行 20 高（带“人数”“兴趣圈”标签的群和没标签的行，名字落在同一条线上），第二行 12、三级灰、18 高 */
+.yu-pc .yu .dk-chatrows .dk-row:not(.compact) { gap: 10px; padding-left: 8px; padding-right: 8px; }
+.yu-pc .yu .dk-chatrows .dk-row-av { width: 40px; height: 40px; display: grid; place-items: center; margin: 0; }
+.yu-pc .yu .dk-chatrows .dk-row-av > .dk-av, .yu-pc .yu .dk-chatrows .dk-row-av > .dk-avw, .yu-pc .yu .dk-chatrows .dk-row-av > .dk-avw > .dk-av { width: 40px !important; height: 40px !important; margin: 0; }
+.yu-pc .yu .dk-chatrows .dk-t1 { min-height: 20px; }
+.yu-pc .yu .dk-chatrows .dk-t1 > b { font-size: 13px; font-weight: 500; line-height: 20px; }
+.yu-pc .yu .dk-chatrows .dk-t2 { min-height: 18px; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary, var(--text-3)); }
+/* 助理自己换的形象多是全身立绘：从上往下取，头不被裁掉（kit.js DkAv top） */
+.yu-pc .dk-av.dk-avtop img { object-position: 50% 0; }
+
+/* 12-03 动态里的图片还没到 / 过期 / 在别的设备上：九宫格里也是一个方块（手机样式给的 160×120 在格子里会被拉成竖条），
+   字小、三级灰、居中；拿不到了（.gone）不用灰底，用一圈细线，看得出“这里本来有张图”而不是“还在下载” */
+.yu-pc .yu .mgrid .mimg.ph { width: 100%; height: auto; aspect-ratio: 1; padding: 8px; box-sizing: border-box; background: var(--dsw-alias-bg-module-platform, #f5f6f7); color: var(--dsw-alias-label-tertiary); font-size: 12px; line-height: 16px; text-align: center; }
+.yu-pc .yu .mgrid.n1 .mimg.ph { width: 220px; aspect-ratio: 4 / 3; }
+.yu-pc .yu .mgrid .mimg.ph.gone { background: none; box-shadow: inset 0 0 0 1px var(--dsw-alias-border-l2); }
+/* 12-03：会话列表里助理的头像宽度是 0（头像框被拉成 40×52，里面的图没撑开）——头像框固定正方形，图铺满 */
+.yu-pc .dk-chatrows .dk-row-av > .dk-av, .yu-pc .dk-row-av > .dk-av { aspect-ratio: 1 / 1; height: auto; align-self: center; }
+.yu-pc .dk-av.img > img { width: 100% !important; height: 100% !important; object-fit: cover; display: block; }
+.yu-pc .dk-av.dk-avtop > img { object-position: 50% 0; }
+.yu-pc .dk-av.img { position: relative; }
+.yu-pc .dk-av.img > img { position: absolute !important; inset: 0; }
+.yu-pc .dk-av.sm { height: 32px !important; } .yu-pc .dk-av.md { height: 40px !important; } .yu-pc .dk-chatrows .dk-row-av > .dk-av { width: 40px !important; height: 40px !important; }

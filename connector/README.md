@@ -1,4 +1,4 @@
-# 鱼Sho 连接器（yusho-connect）
+# 鱼Sho 连接器（@yusho/dsh-yusho-connect）
 
 让你电脑上**已经登录**的 Codex、Claude Code、DSH 出现在手机的鱼Sho 里：像好友一样直接和它们说话、派活，进度、要你批准的操作、结果和改动的文件都回到手机上。
 
@@ -13,28 +13,28 @@
 
 对电脑上的 Claude Code 或 Codex 说：
 
-> 按 yusho.chat/connect.md 的步骤，帮我把这台电脑连上鱼Sho
+> 按 https://yusho.chat/connect.md 的步骤，帮我把这台电脑连上鱼Sho
 
 它会装好连接器、在浏览器里打开连接页面。你用手机扫页面上的二维码，在页面上核对指纹、确认就行。不用碰终端。
 
-同样的说明也是一个技能：[`skill/connect-yusho`](skill/connect-yusho/SKILL.md)。放进 Claude Code / Codex 的技能目录（或在鱼Sho 的技能清单里装）后，说“帮我连上鱼Sho”就行。
+同样的说明也是一个技能：[`skill/connect-yusho`](skill/connect-yusho/SKILL.md)。放进 Claude Code（`~/.claude/skills/`）或 Codex 的技能目录（也可以在鱼Sho App 的技能清单里装）后，说“帮我连上鱼Sho”就行。
 
 ### 用 DSH 网页版
 
 ```
-dsh plugin --profile web add yusho-connect
+dsh plugin --profile web add @yusho/dsh-yusho-connect --registry=https://registry.npmmirror.com
 ```
 
-重启 DSH 网页版，侧栏出现“🐟 鱼Sho”，点开就是连接页面。
+重启 DSH 网页版，侧栏出现“鱼Sho”，点开就是连接页面。
 
 ### 自己装
 
 ```
-npm install -g yusho-connect
+npm install -g @yusho/dsh-yusho-connect --registry=https://registry.npmmirror.com
 yusho-connect
 ```
 
-在中国大陆装得慢，加 `--registry=https://registry.npmmirror.com`。`yusho-connect` 在后台启动连接器，并在浏览器里打开连接页面，二维码、核对指纹、连着的手机、换手机恢复、开机自动运行都在页面上。
+安装包在 npm 上，国内从镜像 npmmirror 下，不用 npm 账号、不用翻墙（海外把 `--registry=https://registry.npmmirror.com` 去掉也行）。要 Node.js 22 或更新。`yusho-connect` 在后台启动连接器，并在浏览器里打开连接页面，二维码、核对指纹、连着的手机、换手机恢复、开机自动运行都在页面上。
 
 | 命令 | 作用 |
 |---|---|
@@ -45,6 +45,67 @@ yusho-connect
 | `yusho-connect pair` | 再连一部手机 |
 
 Codex 的适配器带着一整份 Codex（几百 MB），不放进安装包：第一次让 Codex 干活时自动下载，之后就快了。
+
+### 以前装过旧名字 dsh-yusho-skill 的
+
+0.1.7 起改名叫 `@yusho/dsh-yusho-connect`，放在 npm 上。先把旧的删掉再装新的（配对过的手机、工作目录、设置都在 `~/.yusho-connect`，删包不影响，装上新的照样连着）：
+
+```
+yusho-connect stop
+npm uninstall -g dsh-yusho-skill
+dsh plugin --profile web remove dsh-yusho-skill
+```
+
+（哪种装法装的就跑哪行；没装过的那行报错不用管。）
+
+## 0.1.9
+
+- 手机上设成“每次问我”时，Codex 改文件、跑命令前也会先问你（以前只对 Claude Code 生效）。
+- Agent 没登录时（比如 Claude 回 “Authentication required”），手机上直接说“这个 Agent 没登录或密钥失效了”，不再贴原始英文报错。
+
+## 0.1.8
+
+- 出错不拖垮 DSH：面板加载、启动、显示时出了错，DSH 照常用，侧栏“鱼Sho”打开是一张修复卡片——可以一键让 DSH 里的 AI 查原因、修好（先查新版，改东西前先问你），也能复制出错信息。
+
+## 0.1.7
+
+- 改名 `@yusho/dsh-yusho-connect`，发到 npm：`npm install -g @yusho/dsh-yusho-connect`，DSH 里 `dsh plugin --profile web add @yusho/dsh-yusho-connect`。从旧名字换过来见上面。
+- 手机和电脑直连传文件：电脑在别的盘上时，收文件不再报错（跨盘移动）。
+
+## 0.1.6 修了什么
+
+- 同一个对话里连着发几条（比如上一件还没做完就追问）：以前会把正在做的那件打断，或者两件的回答串在一起；现在后来的先接单、排在后面，等前一件做完接着同一个会话做。不同的对话照样同时做。
+- 手机上选了“每次问我”时，Claude Code 改文件、跑命令前会先问（它自己默认是自动模式，以前不问）。
+- Agent 出错时说人话：额度用完、没登录、连不上服务器分别提示怎么办，原话附在后面。
+
+## 0.1.5 新增
+
+- 只装了 Claude 桌面 App、没装命令行版 Claude Code 的电脑，也能把活派给 Claude：连接器会找到桌面 App 自带的那份 Claude Code，用它干活（用的是这台电脑上已有的登录）。桌面 App 升级后会自动用新版本。
+
+## 0.1.4 新增
+
+- 卡住的活自动停：Agent 10 分钟没有任何输出、也不在等你批，就自动叫停，免得白白耗额度（环境变量 `YUSHO_STALL_MS` 可以改时长，最少 1 分钟）。一件活最长 30 分钟的上限照旧。
+- 手机重发同一件活（之前没收到接单）不会做两遍：在做就再回一次接单，做完了就把结果再发一遍。
+
+## 0.1.3 新增
+
+- 手机上能给 Codex、Claude Code 选模型、思考等级、快速模式：连接器从 Agent 报上来的 ACP 配置项（configOptions）里读可选项告诉手机，派活时按手机的选择用 `session/set_config_option` 设好。已用真的 Codex（codex-acp 2.9.0）验证；Claude Code 的适配器报了这些选项就同样能用。
+- 第一次启动时，对还不知道选项的 Agent 开一次会话读一下就关（不发任务、不花额度）。
+
+## 0.1.1 修了什么
+
+- DSH 网页版加载不了连接器面板（报 `1 entry did not activate`）：面板代码里有个语法错误，已修；打包前会自动做语法检查。
+- 用 pnpm 装（不自动装 peer 依赖）时缺 `zod`：已经写进依赖。
+- Linux 上手机派活给 DSH 报 `internal error`：调用 DSH 时补丁路径多加了引号；另外 DSH 现在会用你在网页版里选好的模型和密钥。出错时手机上能看到具体原因，不再只有一句 internal error。
+- 侧栏图标换成鱼Sho 现在的标志。
+
+## 已知问题（0.1.0）
+
+- **电脑关着时手机派的活会丢**：连接器只处理它启动之后收到的消息（防止旧消息被重放执行），电脑关机、连接器没开时派的活不会补做，手机上会一直停在“等电脑接单”。先确认电脑开着、连接器在线再派。
+- **还没做过独立的安全审查**：手机上的消息最终会让这台电脑上的 Agent 执行命令。设计上只听配对过的手机、只在工作目录里干活、超出权限的操作要你在手机上批，但这些还没经过第三方审查。介意的话先别在重要的电脑上用。
+- **只在 Windows 上测过**：macOS（launchd 开机自启）、Linux（systemd）的代码写了但还没实测。
+- **Claude Code 要命令行版的登录**：只在 Claude 桌面 App 里登录过不行（那个登录别的程序借不到）。装命令行版、在终端运行一次 `claude` 登录后再重启连接器。
+- **鱼Sho App 还在内测**，暂时没有公开下载。
 
 ## 手机这边
 
@@ -81,4 +142,4 @@ Codex 的适配器带着一整份 Codex（几百 MB），不放进安装包：�
 
 ## 许可
 
-MIT。随带的 `lib/dsh-acp.mjs` 是本项目写的 DSH ACP 适配器。依赖见 `package.json`。
+MIT。随带的 `lib/dsh-acp.mjs` 是本项目写的 DSH ACP 适配器。依赖见 `package.json`。`test/fake-agent.mjs` 是测试用的假 Agent（每次先要权限），不进安装包。

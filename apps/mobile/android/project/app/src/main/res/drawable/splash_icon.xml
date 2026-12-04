@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 系统启动画面中间的图：Sho（放在中间、四周留白，系统按圆形裁切时不会切到她；宽高按原图 740×1212 的比例，不然会被压扁） -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="66dp" android:height="108dp" android:gravity="center" android:drawable="@drawable/splash_sho" />
+</layer-list>

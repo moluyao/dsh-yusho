@@ -1,0 +1,18 @@
+[Unit]
+Description=Yusho TTS relay (鱼Sho 朗读中转)
+After=network-online.target
+
+[Service]
+User=yusho-mod
+WorkingDirectory=/opt/yusho-tts
+Environment=PORT=8793
+Environment=YUSHO_TTS_SERVER=1
+Environment=REGISTERED_FILE=/var/lib/yusho-id/pubkeys.txt
+ExecStart=/usr/bin/node /opt/yusho-tts/server.mjs
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

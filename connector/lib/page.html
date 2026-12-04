@@ -96,6 +96,7 @@ function render() {
     <span class="k">鱼Sho号</span><span class="v">${esc(d.number ?? '还没领到')}</span>
     <span class="k">指纹</span><span class="v">${esc(d.fingerprint)}</span>
     <span class="k">Agent</span><span class="v">${esc(ag.join('、') || '没找到（先装好并登录 Codex 或 Claude Code）')}</span>
+    ${(d.hints ?? []).length ? `<span class="k">还差一步</span><span class="v">${d.hints.map(esc).join('<br>')}</span>` : ''}
     <span class="k">工作目录</span><span class="v">${esc(d.workDir)}</span>
     <span class="k">在做</span><span class="v">${d.tasks.length ? d.tasks.map((t) => esc((AG[t.agent] ?? t.agent) + '：' + t.title + (t.waiting ? '（等手机上批）' : ''))).join('；') : '空闲'}</span></div>
     <div class="btns" style="margin-top:14px"><button class="bad" data-act="quit">${arm === 'quit' ? '确认停止（手机会连不上）' : '停止连接器'}</button></div></section>`

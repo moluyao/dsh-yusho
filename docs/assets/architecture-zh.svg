@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 650" width="1280" height="650"><style>
+  .group{fill:#EEF2FF;stroke:#C9D4FB}.dash{fill:#F7F9FF;stroke-dasharray:6 6}
+  .card{fill:#fff;stroke:#D6DDF5}.hi{fill:#3A58EE;stroke:#3A58EE}.pill{fill:#fff;stroke:#D6DDF5}
+  text{font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans SC",-apple-system,"Segoe UI",sans-serif;fill:#0B1230}
+  .h{font-size:22px;font-weight:800}.b{font-size:18px;font-weight:700}.b2{font-size:16px;font-weight:700}.s{font-size:13.5px;fill:#5A6286}.s2{font-size:14.5px;fill:#2B3358;font-weight:600}
+  .hi + text, .hi + text + text{fill:#fff}
+  .lab{font-size:12.5px;fill:#3A58EE;font-weight:600}.lab2{font-size:13px;fill:#1F8F6A;font-weight:600}
+  .ln{fill:none;stroke:#3A58EE;stroke-width:2}.p2p{stroke:#1F8F6A;stroke-dasharray:7 5}
+  .mk{fill:#3A58EE}.mk2{fill:#1F8F6A}
+  @media (prefers-color-scheme: dark){
+    .group{fill:#111D4A;stroke:#2A3A78}.dash{fill:#0C1538}.card,.pill{fill:#172457;stroke:#2E3F82}.hi{fill:#3A58EE}
+    text{fill:#EEF2FF}.s{fill:#A9B4DC}.s2{fill:#D5DCF7}.lab{fill:#8FA5FF}.lab2{fill:#5FD3A8}
+    .ln{stroke:#7D94FF}.p2p{stroke:#5FD3A8}.mk{fill:#7D94FF}.mk2{fill:#5FD3A8}
+  }</style><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk" d="M0 0L10 5L0 10z"/></marker><marker id="al" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk" d="M10 0L0 5L10 10z"/></marker><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk2" d="M0 0L10 5L0 10z"/></marker><marker id="al2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk2" d="M10 0L0 5L10 10z"/></marker></defs>
+<rect class="group" x="30" y="40" width="300" height="470" rx="26"/>
+<text class="h" x="58" y="84" text-anchor="start">手机 App</text>
+<rect class="card" x="54" y="108" width="252" height="70" rx="18"/>
+<text class="b" x="76" y="138" text-anchor="start">界面</text>
+<text class="s" x="76" y="162" text-anchor="start">yusho-ui · WebView</text>
+<rect class="card" x="54" y="194" width="252" height="70" rx="18"/>
+<text class="b" x="76" y="224" text-anchor="start">内核</text>
+<text class="s" x="76" y="248" text-anchor="start">Node 24 · launcher / net / social</text>
+<rect class="card hi" x="54" y="280" width="252" height="70" rx="18"/>
+<text class="b" x="76" y="310" text-anchor="start">DSH 引擎</text>
+<text class="s" x="76" y="334" text-anchor="start">助理、工具、技能</text>
+<rect class="card" x="54" y="366" width="252" height="70" rx="18"/>
+<text class="b" x="76" y="396" text-anchor="start">小 Linux</text>
+<text class="s" x="76" y="420" text-anchor="start">Alpine · PRoot，免 Root</text>
+<text class="s" x="180" y="490" text-anchor="middle">私钥只在手机上</text>
+<rect class="group dash" x="490" y="40" width="300" height="360" rx="26"/>
+<text class="s" x="640" y="76" text-anchor="middle">服务器只看得到密文</text>
+<rect class="card" x="510" y="96" width="260" height="80" rx="18"/>
+<text class="b" x="532" y="129" text-anchor="start">中继</text>
+<text class="s" x="532" y="154" text-anchor="start">relay.yusho.chat · strfry</text>
+<rect class="card" x="510" y="194" width="260" height="80" rx="18"/>
+<text class="b" x="532" y="227" text-anchor="start">文件服务</text>
+<text class="s" x="532" y="252" text-anchor="start">files.yusho.chat · Blossom</text>
+<rect class="card" x="510" y="292" width="260" height="80" rx="18"/>
+<text class="b" x="532" y="325" text-anchor="start">鱼Sho号服务</text>
+<text class="s" x="532" y="350" text-anchor="start">yusho.chat · 号码 → 公钥</text>
+<rect class="group" x="950" y="40" width="300" height="360" rx="26"/>
+<text class="h" x="978" y="84" text-anchor="start">你的电脑</text>
+<rect class="card" x="974" y="108" width="252" height="70" rx="18"/>
+<text class="s2" x="994" y="138" text-anchor="start">连接器 / 电脑版</text>
+<text class="s2" x="994" y="160" text-anchor="start">网页版 / DSH 插件</text>
+<text class="s" x="1100" y="222" text-anchor="middle">接单后交给</text>
+<rect class="pill" x="984" y="240" width="232" height="40" rx="20"/>
+<text class="b2" x="1100" y="266" text-anchor="middle">Codex</text>
+<rect class="pill" x="984" y="290" width="232" height="40" rx="20"/>
+<text class="b2" x="1100" y="316" text-anchor="middle">Claude Code</text>
+<rect class="pill" x="984" y="340" width="232" height="40" rx="20"/>
+<text class="b2" x="1100" y="366" text-anchor="middle">DSH</text>
+<path class="ln" d="M330 150 H510" marker-end="url(#ar)" marker-start="url(#al)"/>
+<text class="lab" x="420" y="140" text-anchor="middle">加密消息、派活</text>
+<path class="ln" d="M770 136 H950" marker-end="url(#ar)" marker-start="url(#al)"/>
+<text class="lab" x="860" y="126" text-anchor="middle">进度、审批</text>
+<path class="ln" d="M330 236 H510" marker-end="url(#ar)" marker-start="url(#al)"/>
+<text class="lab" x="420" y="226" text-anchor="middle">加密文件</text>
+<path class="ln" d="M770 236 H950" marker-end="url(#ar)" marker-start="url(#al)"/>
+<text class="lab" x="860" y="226" text-anchor="middle">加密文件</text>
+<path class="ln" d="M330 330 H510" marker-end="url(#ar)" marker-start="url(#al)"/>
+<path class="ln p2p" d="M330 450 H1100 V400" marker-end="url(#ar2)" marker-start="url(#al2)"/>
+<text class="lab2" x="715" y="440" text-anchor="middle">直连传文件：局域网直传，跨网络用 WebRTC 远程直连</text>
+<path class="ln" d="M180 510 V590 H490" marker-end="url(#ar)"/>
+<text class="lab" x="196" y="578" text-anchor="start">模型请求直接发出</text>
+<rect class="card" x="490" y="552" width="440" height="76" rx="18"/>
+<text class="b" x="512" y="584" text-anchor="start">模型提供方</text>
+<text class="s" x="512" y="610" text-anchor="start">DeepSeek、MiMo、通义…  用你自己的密钥</text>
+</svg>

@@ -1,0 +1,28 @@
+{
+  "name": "@local/yusho-pc",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "鱼Sho 电脑版界面：DSH 网页版里的前端插件。往 DSH 自己的外壳里放入口（需要你、会话、圈子、Sho 酱、工作台）和页面；lib/client.js 由 build.mjs 从手机版界面 + src/ 拼出来",
+  "license": "AGPL-3.0-only",
+  "main": "lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "default": "./lib/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  }
+}

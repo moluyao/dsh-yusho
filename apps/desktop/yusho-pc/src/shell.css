@@ -1,0 +1,164 @@
+/* shell.css：12-01 用户第二轮反馈（shell）。在 pc.css 之后加载；尺寸照 DSH 原生控件（28/32 高、8 圆角、13 字），颜色只用 DSH 的 --dsw-alias-* */
+
+/* ── 1. 左栏收起后（DSH 的 Windows 标题栏模式：展开按钮在 x=12，“新任务”在 x=48，各 28×28） ──
+   顶栏的鱼Sho 头像 + 名字原来就在 x=52，收起后被“新任务”压住、挤在一起：收起时淡出（往左 6px，160ms），展开时再淡入。
+   判断收起用 DSH 自己的 data-sidebar-collapsed（窄窗口的抽屉模式不算：那时左栏不在原位） */
+.pc-cap-brand { transition: opacity .16s ease-out, transform .16s ease-out, visibility 0s linear 0s; }
+html:has([data-sidebar-collapsed="true"]:not([data-sidebar-drawer])) .pc-cap-brand { opacity: 0; transform: translateX(-6px); visibility: hidden; transition: opacity .12s ease-in, transform .12s ease-in, visibility 0s linear .12s; }
+/* 收起后的“新任务”：pc.css 给展开态的大按钮上了主色底 + 投影，收起后它也带着，成了一块蓝方块，比旁边的展开按钮重得多。
+   改成和展开按钮一样的普通图标按钮：28×28、8 圆角、透明底、二级字色、悬停浅底；图标换成和展开态“新任务”同一个“+”（同一件事同一个图标），16px、细线和 DSH 的 regular 图标一样 */
+html[data-windows-titlebar] [class*="_collapsed"] > [class*="_newSessionRow"] button[class*="_newSession"] {
+  width: 28px !important; height: 28px !important; min-width: 28px !important; padding: 0 !important; border: 0 !important; border-radius: var(--dsw-radius-sm, 8px) !important;
+  background: transparent !important; box-shadow: none !important; color: var(--dsw-alias-label-secondary) !important;
+  animation: yu-fade-in .16s ease-out both;
+}
+html[data-windows-titlebar] [class*="_collapsed"] > [class*="_newSessionRow"] button[class*="_newSession"]:hover { background: var(--dsw-alias-interactive-bg-hover) !important; color: var(--dsw-alias-label-primary) !important; }
+html[data-windows-titlebar] [class*="_collapsed"] > [class*="_newSessionRow"] button[class*="_newSession"] svg { display: none !important; }
+html[data-windows-titlebar] [class*="_collapsed"] > [class*="_newSessionRow"] button[class*="_newSession"] [class*="_newSessionContent"]::before {
+  content: ""; flex: none; width: 16px; height: 16px; background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2.5v11M2.5 8h11' stroke='black' stroke-width='1.3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2.5v11M2.5 8h11' stroke='black' stroke-width='1.3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+}
+@keyframes yu-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── 2. “需要你”清空了：浅主色圆底 40 + 线条勾 20 + 标题 15/600 + 一句 13 三级字，居中（照 DSH 空状态：安静、不放插画） ── */
+.yu-calm-empty { padding: 72px 24px !important; gap: 0 !important; }
+.yu-calm-ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 12px;
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary, #4d6bfe) 10%, transparent); color: var(--dsw-alias-brand-primary, #4d6bfe); }
+.yu-calm-ic .i, .yu-calm-ic svg { width: 20px !important; height: 20px !important; }
+.yu-calm-empty h3 { margin: 0 !important; font-size: 15px !important; font-weight: 600; line-height: 22px; color: var(--dsw-alias-label-primary); }
+.yu-calm-empty p { margin: 4px 0 0 !important; max-width: 320px; font-size: 13px !important; line-height: 20px; color: var(--dsw-alias-label-tertiary); text-wrap: balance; }
+
+/* ── 3. 栏宽能拖（kit.js 的 DkSplit） ──
+   拖过才有 yu-lw / yu-pw 和宽度变量；另一条没拖过的用原来的默认宽（--dk-*-d）。窄屏的 !important 规则（pc.css）照旧优先，那时分隔线藏起来 */
+.yu-pc .dk-split { position: relative; --dk-list-d: 300px; --dk-pane-d: min(360px, 28vw); }
+.yu-pc .dk-shopage .dk-split { --dk-list-d: 380px; --dk-pane-d: min(340px, 26vw); }
+.yu-pc .dk-split.has-list.yu-lw:not(.has-pane) { grid-template-columns: var(--dk-list-w, var(--dk-list-d)) minmax(0, 1fr); }
+.yu-pc .dk-split.has-pane.yu-pw:not(.has-list) { grid-template-columns: minmax(0, 1fr) var(--dk-pane-w, var(--dk-pane-d)); }
+.yu-pc .dk-split.has-list.has-pane:is(.yu-lw, .yu-pw) { grid-template-columns: var(--dk-list-w, var(--dk-list-d)) minmax(0, 1fr) var(--dk-pane-w, var(--dk-pane-d)); }
+/* 分隔线：骑在栏的边线上，6px 宽好抓；平时看不见（和 DSH 的一样不画把手），悬停停一下（150ms，免得划过时闪）亮一条 2px 主色线，拖动、键盘聚焦时一直亮 */
+.yu-col-h { position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; z-index: 7; cursor: col-resize; touch-action: none; outline: none; }
+.yu-col-h::after { content: ""; position: absolute; top: 0; bottom: 0; left: 2px; width: 2px; background: var(--dsw-alias-brand-primary, #4d6bfe); opacity: 0; transition: opacity .12s ease-out; }
+.yu-col-h:hover::after { opacity: 1; transition-delay: .15s; }
+.yu-col-h[data-dragging]::after, .yu-col-h:focus-visible::after { opacity: 1; transition-delay: 0s; }
+html.yu-col-resizing, html.yu-col-resizing * { cursor: col-resize !important; user-select: none !important; }
+@container (max-width: 1000px) { .dk-split.has-list.has-pane > .yu-col-h { display: none; } }
+@container (max-width: 1100px) { .dk-shopage .dk-split.has-list.has-pane > .yu-col-h { display: none; } }
+
+/* ── 4. 顶栏搜索框：照 DSH 的搜索框——32 高、8 圆角、浅底无边、14 的放大镜、13 字三级色；悬停换成白底 + 细边；快捷键一个键一个小框 ── */
+.pc-cap .pc-cap-search { height: 32px; gap: 8px; padding: 0 6px 0 10px; border: .5px solid transparent; border-radius: var(--dsw-radius-sm, 8px);
+  background: var(--dsw-alias-interactive-bg-hover, rgba(0, 0, 0, .045)); color: var(--dsw-alias-label-tertiary); font-size: 13px; line-height: 20px;
+  transition: background-color .12s ease-out, border-color .12s ease-out; }
+.pc-cap .pc-cap-search:hover { background: var(--dsw-alias-bg-base) !important; border-color: var(--dsw-alias-border-l2) !important; }
+.pc-cap .pc-cap-search:focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); outline-offset: 1px; }
+.pc-cap .pc-cap-search > svg { width: 14px; height: 14px; flex: none; opacity: .9; }
+.pc-cap .pc-cap-keys { gap: 3px; }
+.pc-cap .pc-cap-search kbd { box-sizing: border-box; height: 18px; min-width: 18px; padding: 0 4px; display: inline-grid; place-items: center; border: .5px solid var(--dsw-alias-border-l2); border-radius: var(--dsw-radius-xs, 4px);
+  background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-tertiary); font: 500 11px/1 system-ui, sans-serif; }
+@media (prefers-reduced-motion: reduce) { .pc-cap .pc-cap-search { transition: none; } }
+/* Ctrl K 面板：从搜索框原地往下展开（顶边和搜索框对齐，4px），不再从屏幕中间突然冒出来；遮罩变浅（这是下拉，不是警告框） */
+.dk-scrim { align-items: flex-start; padding-top: calc((var(--dsh-windows-titlebar-height, 40px) - 32px) / 2); background: rgba(18, 22, 40, .14); animation: yu-scrim-in .14s ease-out both; }
+html[data-theme="dark"] .dk-scrim { background: rgba(0, 0, 0, .36); }
+.dk-palette { width: 640px; transform-origin: 50% 0; animation: yu-pal-in .15s cubic-bezier(.2, .8, .2, 1) both; }
+.dk-scrim.leaving { animation: yu-scrim-out .11s ease-in both; }
+.dk-palette.leaving { animation: yu-pal-out .11s ease-in both; pointer-events: none; }
+.dk-palette > input { padding: 14px 16px; font-size: 15px; border-bottom: .5px solid var(--dsw-alias-border-l2); }
+.dk-palette > input::placeholder { color: var(--dsw-alias-label-tertiary); }
+@keyframes yu-pal-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes yu-pal-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-4px) scale(.98); } }
+@keyframes yu-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes yu-scrim-out { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dk-scrim, .dk-palette, .dk-scrim.leaving, .dk-palette.leaving { animation: none !important; } }
+
+/* ── 5. 登录页“还没有手机版？”：二维码一栏最下面，细线隔开，28 高的文字按钮（次要动作：二级字色，不用主色，不和扫码抢） ── */
+.yu-pc .pc-login-nophone { width: 100%; display: flex; justify-content: center; margin-top: 10px; padding-top: 12px; border-top: .5px solid var(--dsw-alias-border-l2); }
+.yu-pc .pc-login-nophone-b { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 0; border-radius: var(--dsw-radius-sm, 8px); background: transparent;
+  color: var(--dsw-alias-label-secondary); font: inherit; font-size: 13px; cursor: pointer; transition: background-color .12s; }
+.yu-pc .pc-login-nophone-b:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.yu-pc .pc-login-nophone-b:focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); outline-offset: 1px; }
+.yu-pc .pc-login-nophone-b svg { width: 16px; height: 16px; flex: none; }
+/* 小对话框（挂在 body 上，不在 .yu-pc 里：只用 DSH 的变量）：遮罩 + 340 宽、16 圆角；二维码 168 放在白底圆角框里（深色下也要白底才扫得出） */
+.yu-getapp { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; background: rgba(18, 22, 40, .32); animation: yu-scrim-in .14s ease-out both; }
+html[data-theme="dark"] .yu-getapp { background: rgba(0, 0, 0, .5); }
+.yu-getapp-in { width: 340px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 16px 20px 20px; border-radius: var(--dsw-radius-lg, 16px); background: var(--dsw-alias-bg-base, #fff); color: var(--dsw-alias-label-primary);
+  box-shadow: 0 24px 60px -20px rgba(18, 22, 40, .45), 0 0 0 .5px var(--dsw-alias-border-l2); display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 13px; line-height: 20px;
+  animation: yu-pal-in .16s cubic-bezier(.2, .8, .2, 1) both; transform-origin: 50% 40%; }
+.yu-getapp-in .i, .yu-getapp-in svg.i { width: 16px; height: 16px; flex: none; }
+.yu-getapp-h { align-self: stretch; display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.yu-getapp-h h2 { margin: 0; font-size: 16px; font-weight: 600; line-height: 24px; }
+.yu-getapp-x { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: var(--dsw-radius-sm, 8px); background: transparent; color: var(--dsw-alias-label-secondary); cursor: pointer; margin-right: -6px; }
+.yu-getapp-x:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.yu-getapp-qr { width: 184px; height: 184px; box-sizing: border-box; display: grid; place-items: center; padding: 8px; border-radius: var(--dsw-radius-md, 12px); background: #fff; box-shadow: 0 0 0 .5px var(--dsw-alias-border-l2); color: #5b6170; font-size: 12px; }
+.yu-getapp-in > p { margin: 14px 0 2px; color: var(--dsw-alias-label-secondary); text-wrap: balance; }
+.yu-getapp-in > small { font: 12px/18px ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--dsw-alias-label-tertiary); }
+.yu-getapp-f { align-self: stretch; display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.yu-getapp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: var(--dsw-radius-sm, 8px);
+  background: var(--dsw-alias-bg-module-platform, #f2f3f5); color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.yu-getapp-btn:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.yu-getapp-btn.pri { background: var(--dsw-alias-button-primary-fill, #4d6bfe); color: #fff; }
+.yu-getapp-btn.pri:hover { background: var(--dsw-alias-button-primary-hover, var(--dsw-alias-button-primary-fill, #3f5bea)); }
+html[data-theme="dark"] .yu-getapp-btn.pri { color: var(--dsw-alias-label-primary-foreground, #0f1115); }
+.yu-getapp-btn:focus-visible, .yu-getapp-x:focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .yu-getapp, .yu-getapp-in { animation: none !important; } }
+
+/* 改设置后重启那一屏：已经等了几秒（等宽数字，跳动时不晃） */
+.yu-pc-restart-sec { min-height: 18px; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); font-variant-numeric: tabular-nums; }
+
+/* 收起左栏的过渡也尊重“减少动态效果” */
+@media (prefers-reduced-motion: reduce) {
+  .pc-cap-brand, html:has([data-sidebar-collapsed="true"]:not([data-sidebar-drawer])) .pc-cap-brand { transition: none; }
+  html[data-windows-titlebar] [class*="_collapsed"] > [class*="_newSessionRow"] button[class*="_newSession"] { animation: none !important; }
+  .yu-col-h::after { transition: none; }
+}
+
+/* ── 插件版（12-02）：“鱼Sho”入口里的二级页签 ── */
+/* 手机样式里的全局 * / body 规则在插件版被过滤掉了，这里只给鱼Sho 自己的区域补上 */
+.yu-host-app .yu-pc, .yu-host-app .yu-pc *, .yu-host-app .yu-pc *::before, .yu-host-app .yu-pc *::after { box-sizing: border-box; }
+.yu-host-app .yu-pc .yu { font: 400 var(--fs-body)/var(--lh-body) var(--font); color: var(--text-1); }
+.yu-host-ic { width: 16px; height: 16px; border-radius: 4px; display: block; }
+.yu-pc.yu-host-root, .yu-pc.yu-host-root > .yu { height: 100%; }
+.yu-pc .yu-host { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.yu-pc .yu-host-tabs { display: flex; align-items: center; gap: 2px; height: 44px; padding: 0 12px; flex: none; border-bottom: .5px solid var(--dsw-alias-border-l2, rgba(0,0,0,.08)); background: var(--dsw-alias-bg-base, #fff); overflow-x: auto; scrollbar-width: none; }
+.yu-pc .yu-host-brand { display: inline-flex; align-items: center; gap: 6px; margin-right: 10px; font-size: 13px; font-weight: 600; color: var(--dsw-alias-label-primary); flex: none; }
+.yu-pc .yu-host-brand img { width: 20px; height: 20px; border-radius: 5px; }
+.yu-pc .yu-host-tabs > button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 0; border-radius: var(--dsw-radius-sm, 8px); background: none; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 13px; cursor: pointer; flex: none; transition: background .12s, color .12s; }
+.yu-pc .yu-host-tabs > button svg { width: 16px; height: 16px; }
+.yu-pc .yu-host-tabs > button:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.yu-pc .yu-host-tabs > button.on { background: var(--dsw-alias-interactive-bg-active, rgba(38,49,72,.08)); color: var(--dsw-alias-label-primary); font-weight: 500; }
+.yu-pc .yu-host-tabs > button:focus-visible { outline: 2px solid var(--dsw-alias-button-primary-fill, #4d6bfe); outline-offset: 1px; }
+.yu-pc .yu-host-n { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--dsw-alias-fill-l2, rgba(0,0,0,.08)); color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 16px; text-align: center; }
+.yu-pc .yu-host-n.need { background: #e8840c; color: #fff; }
+.yu-pc .yu-host-body { flex: 1; min-height: 0; position: relative; }
+.yu-pc .yu-host-body > * { height: 100%; }
+@media (prefers-reduced-motion: reduce) { .yu-pc .yu-host-tabs > button { transition: none; } }
+
+/* ── 12-02 确认框 / 输入框（代替浏览器自带的）：居中、遮罩，和 DSH 的对话框一样的尺寸 ── */
+.yu-pc.dk-ask-scrim { position: fixed; inset: 0; z-index: 9500; display: grid; place-items: center; background: rgba(0, 0, 0, .32); animation: yu-ask-fade .14s ease-out; }
+html[data-theme="dark"] .yu-pc.dk-ask-scrim { background: rgba(0, 0, 0, .6); }
+.yu-pc .dk-ask { width: min(400px, calc(100vw - 48px)); padding: 20px; border-radius: var(--dsw-radius-lg, 16px); background: var(--dsw-alias-bg-base, #fff); color: var(--dsw-alias-label-primary); box-shadow: 0 12px 40px rgba(0, 0, 0, .18); animation: yu-ask-in .16s ease-out; font-size: 14px; }
+.yu-pc .dk-ask h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+.yu-pc .dk-ask p { margin: 0; line-height: 22px; color: var(--dsw-alias-label-primary); white-space: pre-wrap; }
+.yu-pc .dk-ask input { display: block; width: 100%; height: 32px; margin-top: 12px; padding: 0 10px; border: 1px solid var(--dsw-alias-border-l2, rgba(0,0,0,.12)); border-radius: var(--dsw-radius-sm, 8px); background: var(--dsw-alias-bg-base, #fff); color: inherit; font: inherit; font-size: 13px; box-sizing: border-box; }
+.yu-pc .dk-ask input:focus { outline: none; border-color: var(--dsw-alias-button-primary-fill, #4d6bfe); }
+.yu-pc .dk-ask-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.yu-pc .dk-ask-btns button { height: 32px; padding: 0 14px; border-radius: var(--dsw-radius-sm, 8px); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.yu-pc .dk-ask-btns .cancel { border: 1px solid var(--dsw-alias-border-l2, rgba(0,0,0,.12)); background: none; color: var(--dsw-alias-label-primary); }
+.yu-pc .dk-ask-btns .cancel:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.yu-pc .dk-ask-btns .ok { border: 0; background: var(--dsw-alias-button-primary-fill, #4d6bfe); color: #fff; }
+.yu-pc .dk-ask-btns .ok.danger { background: var(--dsw-alias-state-error-primary, #e5484d); }
+.yu-pc .dk-ask-btns button:focus-visible { outline: 2px solid var(--dsw-alias-button-primary-fill, #4d6bfe); outline-offset: 2px; }
+@keyframes yu-ask-fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes yu-ask-in { from { opacity: 0; transform: translateY(4px) scale(.98) } to { opacity: 1; transform: none } }
+@media (prefers-reduced-motion: reduce) { .yu-pc.dk-ask-scrim, .yu-pc .dk-ask { animation: none; } }
+/* 深色：“纠正她的判断”里自己那条气泡白底白字（--brand 深色下接近白）→ 用填充色和填充色上的字 */
+html[data-theme="dark"] .yu-pc .dk-jmsg.me p { background: var(--brand-fill) !important; color: var(--on-brand) !important; }
+/* 插件版页签上的角标：白字配橙底对比度不够 → 深一点的橙 */
+.yu-pc .yu-host-n.need { background: #c2410c; }
+
+/* ── 12-03 固定到左栏：入口图标是那个人 / 群的小头像；打开后是整页的对话 ── */
+.yu-pin-av { display: inline-grid; place-items: center; width: 18px; height: 18px; }
+.yu-pin-av .dk-av.xs { width: 18px !important; height: 18px !important; font-size: 10px !important; }
+.yu-pin-av .dk-av.xs img { width: 100%; height: 100%; }
+.yu-pc .yu.dk.yu-pinview { height: 100%; }
+.yu-pc .yu-pinview-col { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.yu-pc .yu-pinview-col > .dk-chat { flex: 1; min-height: 0; }

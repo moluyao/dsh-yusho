@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 安卓 12 起系统先放一屏启动画面：深海底色，中间是 Sho，接着无缝换成我们自己的深海开屏 -->
+<resources>
+    <style name="Theme.Yusho" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/yusho_deep</item>
+        <item name="android:statusBarColor">@color/yusho_deep_top</item>
+        <item name="android:navigationBarColor">@color/yusho_deep</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowSplashScreenBackground">@color/yusho_deep</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/yusho_deep</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_none</item>
+    </style>
+</resources>

@@ -1,0 +1,203 @@
+/* pages.css：12-01 用户第二轮反馈（Sho 酱页、工作台、插件页）。在 pc.css 之后加载；颜色一律用 DSH 的 --dsw-alias-*（深色、皮肤跟着换） */
+
+/* ═══ Sho 酱页：中栏（页头 + 舞台 + 惦记的事 | 想记住的）+ 右栏 340（日记 → 为什么找你 → 她的设置） ═══ */
+.yu-pc .dk-sho3-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+.yu-pc .dk-sho3-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.yu-pc .dk-sho3-side { min-width: 0; min-height: 0; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; border-left: 1px solid var(--dsw-alias-border-l2, var(--line)); background: var(--dsw-alias-bg-layer-1, var(--dk-pane)); }
+.yu-pc .dk-sho3-scroll { flex: 1; min-height: 0; overflow: auto; padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+/* 窗口窄于 1180：右栏落到中栏下面，整页一起滚；聊天 / 电话 / 设置时只留中栏（下面再挂一栏会把输入框挤走） */
+@media (max-width: 1180px) {
+  .yu-pc .dk-sho3-grid { grid-template-columns: minmax(0, 1fr); }
+  .yu-pc .dk-sho3-grid.is-home { overflow: auto; grid-template-rows: auto auto; align-content: start; }
+  .yu-pc .dk-sho3-grid.is-home .dk-sho3-main, .yu-pc .dk-sho3-grid.is-home .dk-sho3-scroll { min-height: auto; overflow: visible; flex: none; }
+  .yu-pc .dk-sho3-grid.is-home .dk-sho3-side { overflow: visible; border-left: 0; border-top: 1px solid var(--dsw-alias-border-l2, var(--line)); padding: 16px 20px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
+  .yu-pc .dk-sho3-grid:not(.is-home) .dk-sho3-side { display: none; }
+}
+
+/* 页头左上角：28 的小头像（换角色）+ 28 高的“角色与人设”次要按钮（以前 40 的白底胶囊太抢） */
+.yu-pc .dk-sho3 .dk-shosw { display: inline-flex; align-items: center; gap: 2px; height: 32px; padding: 0 4px 0 2px; border: 0; border-radius: var(--dsw-radius-sm, 8px); background: none; color: var(--dsw-alias-label-secondary); cursor: pointer; }
+.yu-pc .dk-sho3 .dk-shosw:hover { background: var(--dsw-alias-interactive-bg-hover, var(--dk-hover)); }
+.yu-pc .dk-sho3 .dk-shosw img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 .5px var(--dsw-alias-border-l2); }
+.yu-pc .dk-sho3 .dk-shosw .i { width: 14px; height: 14px; }
+.yu-pc .dk-sho3 .dk-shoperso { height: 28px; padding: 0 8px; margin-left: 4px; gap: 4px; font-size: 12px; font-weight: 500; color: var(--dsw-alias-label-secondary); border-radius: var(--dsw-radius-sm, 8px); }
+.yu-pc .dk-sho3 .dk-shoperso:hover { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-interactive-bg-hover, var(--dk-hover)); }
+.yu-pc .dk-sho3 .dk-shoperso .i { width: 14px; height: 14px; }
+.yu-pc .dk-sho3 .dk-mh .dk-tt { display: flex; align-items: center; gap: 6px; }
+
+/* 舞台：一张 12 圆角的卡片，高度跟窗口走（380–600）；名字已经在页头，舞台里只留她的状态那一行 */
+.yu-pc .dk-sho3 .dk-sho3-stage { flex: none; position: relative; height: clamp(380px, 56vh, 600px); min-height: 0; overflow: hidden; border: 1px solid var(--dsw-alias-border-l2, var(--line)); border-radius: var(--dsw-radius-md, 12px); }
+.yu-pc .dk-sho3 .dk-room .roomtop { padding-left: 16px; padding-top: 12px; }
+.yu-pc .dk-sho3 .dk-room .roomwho b { display: none; }
+/* 底下一排：喂她 | 和她说话（主按钮）| 打电话，都是 34 高的胶囊，居中 */
+.yu-pc .dk-sho3 .dk-room .roommain { display: inline-flex !important; flex: none !important; height: 34px !important; min-height: 0 !important; padding: 0 16px !important; border-radius: 17px !important; gap: 6px; background: var(--dsw-alias-button-primary-fill, var(--brand)) !important; color: var(--dsw-alias-label-primary-foreground, #fff) !important; font-size: 13px !important; font-weight: 600 !important; box-shadow: 0 2px 8px -4px rgba(20, 26, 51, .3) !important; }
+.yu-pc .dk-sho3 .dk-room .roommain:hover { background: var(--dsw-alias-button-primary-hover, var(--brand-press)) !important; }
+.yu-pc .dk-sho3 .dk-room .roommain .i { width: 16px; height: 16px; }
+.yu-pc .dk-sho3 .dk-room .roomact { background: var(--dsw-alias-bg-base, #fff) !important; color: var(--dsw-alias-label-primary) !important; border-color: var(--dsw-alias-border-l2) !important; }
+/* 喂她：吃的 emoji + 名字（小鱼 / 米饭 / 红茶…，名字由 sho.js 写进 data-food）+ 还剩几份；不再只有一颗心 */
+.yu-pc .dk-sho3 .dk-room .roombowl > span[aria-hidden] { display: inline-block !important; font-size: 16px; line-height: 1; order: 0; }
+.yu-pc .dk-sho3 .dk-room .roombowl::before { content: none !important; display: none !important; }
+.yu-pc .dk-sho3 .dk-room .roombowl[data-food]::after { content: attr(data-food); order: 1; }
+
+/* 舞台下面两块并排（中栏窄时上下排） */
+.yu-pc .dk-sho3-secs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+
+/* 一块：白底 12 圆角；标题行 13/600 + 数字（三级字）/ 红色角标 + 右边动作 */
+.yu-pc .dk-shosec { min-width: 0; background: var(--dsw-alias-bg-base, var(--dk-bg)); border: 1px solid var(--dsw-alias-border-l2, var(--line)); border-radius: var(--dsw-radius-md, 12px); }
+.yu-pc .dk-shosec > header { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 16px; }
+.yu-pc .dk-shosec > header h3 { margin: 0; font-size: 13px; font-weight: 600; line-height: 20px; color: var(--dsw-alias-label-primary); }
+.yu-pc .dk-shosec-n { font-size: 12px; color: var(--dsw-alias-label-tertiary); }
+.yu-pc .dk-shodot { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; box-sizing: border-box; font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; background: var(--dsw-alias-state-error-primary, #e5484d); color: #fff; }
+.yu-pc .dk-shosec > header .dk-btn.sm { height: 28px; }
+.yu-pc .dk-shosec-b { padding: 0 8px 12px; display: flex; flex-direction: column; gap: 2px; }
+.yu-pc .dk-shosec-b > .dk-hint { padding: 4px 8px 4px; }
+.yu-pc .dk-shosec-note { margin: 0 8px 6px; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); }
+.yu-pc .dk-shosub { margin: 10px 8px 2px; font-size: 12px; font-weight: 500; color: var(--dsw-alias-label-tertiary); }
+.yu-pc .dk-shomore { margin: 4px 8px 0; align-self: flex-start; }
+.yu-pc .dk-shosec .dk-li { font-size: 13px; line-height: 20px; }
+.yu-pc .dk-shosec .dk-li:hover { background: var(--dsw-alias-interactive-bg-hover, var(--dk-hover)); }
+/* 等你确认的一条：浅橙底，正文在左、“不用 / 记住”在右；窄了按钮换到下一行 */
+.yu-pc .dk-shomem { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 8px 8px 8px 10px; border-radius: var(--dsw-radius-sm, 8px); background: color-mix(in srgb, var(--dsw-alias-state-warn-primary, #f59e0b) 9%, transparent); }
+.yu-pc .dk-shomem + .dk-shomem { margin-top: 4px; }
+.yu-pc .dk-shomem .tx { flex: 1 1 180px; min-width: 0; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-primary); overflow-wrap: anywhere; }
+.yu-pc .dk-shomem .acts { display: inline-flex; gap: 4px; margin-left: auto; }
+.yu-pc .dk-shomem .dk-btn.sm { height: 28px; }
+/* 为什么找你：“以后别因为这个找我”放在原因下面，不挤正文 */
+.yu-pc .dk-showhy .tx .dk-btn { align-self: flex-start; margin: 4px 0 0 -10px; }
+.yu-pc .dk-showhy .tx .dk-nope { font-size: 12px; color: var(--dsw-alias-label-tertiary); }
+/* 右栏的日记：去掉浅黄纸（深色下发棕），和别的块一样中性 */
+.yu-pc .dk-sho3-side .dk-diary { margin: 0 0 6px; padding: 10px 12px; background: var(--dsw-alias-bg-module-platform, var(--fill)); border: 0; border-radius: var(--dsw-radius-sm, 8px); font-size: 13px; line-height: 1.7; color: var(--dsw-alias-label-primary); }
+.yu-pc .dk-sho3-side .dk-diary small { color: var(--dsw-alias-label-tertiary); }
+/* 她的设置：主动找你一行（标签 + 五段）；下面两行能点 */
+.yu-pc .dk-shoreach { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 0 8px 6px; }
+.yu-pc .dk-shoreach .k { font-size: 13px; color: var(--dsw-alias-label-primary); white-space: nowrap; }
+.yu-pc .dk-shoreach .dk-seg { margin: 0; flex: 1; min-width: 0; }
+.yu-pc .dk-shoreach .dk-seg button { padding: 0 4px; white-space: nowrap; }
+.yu-pc .dk-shoset .dk-kv { border-radius: var(--dsw-radius-sm, 8px); padding: 8px; }
+.yu-pc .dk-shoset .dk-kv.click:hover { background: var(--dsw-alias-interactive-bg-hover, var(--dk-hover)); }
+.yu-pc .dk-shoset .dk-kv .dk-k { font-size: 13px; }
+.yu-pc .dk-shoset .dk-kv .dk-k small { display: block; font-size: 12px; color: var(--dsw-alias-label-tertiary); }
+/* 聊天 / 设置子页：手机搬来的页面平铺进中栏 */
+.yu-pc .dk-sho3 .dk-inner.dk-setlegacy { max-width: 720px; }
+
+/* ═══ 工作台：上 2/3 两栏（今天 | 网站和工具），下 1/3 整宽的工作流；每块自己滚 ═══ */
+.yu-pc .dk-wbx { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(260px, 2fr) minmax(200px, 1fr); overflow: auto; }
+.yu-pc .dk-wbx > .dk-wbcol { grid-column: auto; min-height: 0; border: 0 !important; }
+.yu-pc .dk-wbx > .dk-wbx-today { border-right: 1px solid var(--dsw-alias-border-l2, var(--dk-line2)) !important; }
+.yu-pc .dk-wbx > .dk-wbx-flow { grid-column: 1 / -1 !important; border-top: 1px solid var(--dsw-alias-border-l2, var(--dk-line2)) !important; background: var(--dsw-alias-bg-layer-1, var(--dk-pane)); }
+.yu-pc .dk-wbx .dk-wbh { height: 44px; gap: 6px; }
+.yu-pc .dk-wbx .dk-wbh b { font-size: 13px; font-weight: 600; color: var(--dsw-alias-label-primary); }
+.yu-pc .dk-wbx .dk-wbh small { font-size: 12px; color: var(--dsw-alias-label-tertiary); }
+.yu-pc .dk-wbx .dk-wbh .dk-link { white-space: nowrap; margin-left: 8px; }
+.yu-pc .dk-wbx .dk-wbh .dk-ib { width: 24px; height: 24px; color: var(--dsw-alias-label-tertiary); }
+.yu-pc .dk-wbx .dk-wbh .dk-ib .i { width: 14px; height: 14px; }
+/* 今天那块自己带滚动框（DkWorkToday 外层就是 .dk-scroll）：留同样的内边距 */
+.yu-pc .dk-wbx-today > .dk-scroll { padding: 12px 16px 20px; }
+.yu-pc .dk-wbx-tools > .dk-scroll { padding: 12px 16px 20px; }
+/* 工作流一条：整宽一行，照 v6 的列表行（图标 | 名字 + 流水线 | 谁做 | 什么时候 | 上次 | 跑一次 | 开关） */
+.yu-pc .dk-wbx-flow > .dk-scroll { padding: 10px 16px 14px; }
+.yu-pc .dk-wbx-flow .dk-wfl { display: block !important; border: 1px solid var(--dsw-alias-border-l2, var(--line)); border-radius: var(--dsw-radius-md, 12px); background: var(--dsw-alias-bg-base, var(--dk-bg)); overflow: hidden; }
+.yu-pc .dk-wbx-flow .dk-wfl .dk-wfr { display: grid !important; grid-template-columns: 32px minmax(0, 1fr) 84px 150px minmax(0, 220px) auto 40px; column-gap: 12px; row-gap: 0; align-items: center; padding: 8px 14px; min-height: 52px; border-radius: 0 !important; }
+.yu-pc .dk-wbx-flow .dk-wfl .dk-wfr > * { grid-column: auto !important; grid-row: auto !important; }
+.yu-pc .dk-wbx-flow .dk-wfl .dk-wfr:hover { background: var(--dsw-alias-interactive-bg-hover, var(--dk-hover)); }
+.yu-pc .dk-wbx-flow .dk-wfla { font-size: 12px; color: var(--dsw-alias-label-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yu-pc .dk-wbx-flow .dk-wfg { font-size: 12px; color: var(--dsw-alias-label-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1280px) { .yu-pc .dk-wbx-flow .dk-wfl .dk-wfr { grid-template-columns: 32px minmax(0, 1fr) 140px auto 40px; } .yu-pc .dk-wbx-flow .dk-wfe, .yu-pc .dk-wbx-flow .dk-wfla { display: none !important; } }
+.yu-pc .dk-wbempty { padding: 8px 2px; }
+/* 步骤流水线：一行，步骤之间一个 ›；要你来的那步用橙色字；放不下往右渐隐 */
+.yu-pc .dk-wft .dk-wfpipe { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 12px; color: var(--dsw-alias-label-tertiary); -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+.yu-pc .dk-wft .dk-wfpipe > span { flex: none; }
+.yu-pc .dk-wft .dk-wfpipe > span.me { color: var(--need-ink, var(--dsw-alias-state-warn-primary)); }
+.yu-pc .dk-wft .dk-wfpipe > i { flex: none; font-style: normal; color: var(--dsw-alias-label-tertiary); opacity: .7; }
+.yu-pc .dk-wft b { font-size: 13px; font-weight: 600; }
+/* 窄窗口（两栏 < 380 宽）：今天、网站和工具上下排，工作流还在最下面 */
+@media (max-width: 1100px) {
+  .yu-pc .dk-wbx { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(320px, auto) minmax(320px, auto) minmax(220px, auto); }
+  .yu-pc .dk-wbx > .dk-wbx-today { border-right: 0 !important; }
+  .yu-pc .dk-wbx > .dk-wbx-tools { border-top: 1px solid var(--dsw-alias-border-l2, var(--dk-line2)) !important; }
+}
+
+/* ═══ 插件页：按用途分组的卡片网格；来源筛选用 DSH 的分段控件 ═══ */
+.yu-pc .dk-plbar2 { flex: none; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 24px; border-bottom: 1px solid var(--dsw-alias-border-l2, var(--dk-line2)); }
+.yu-pc .dk-plbar2 .dk-chips { padding: 0; }
+.yu-pc .dk-plbar2 .dk-chips button { height: 28px; padding: 0 10px; font-size: 13px; }
+.yu-pc .dk-plbar2 .dk-seg { margin: 0; flex: none; }
+.yu-pc .dk-plbar2 .dk-seg button { flex: none; padding: 0 12px; }
+.yu-pc .dk-plwrap { max-width: 1120px; margin: 0 auto; padding: 8px 24px 32px; }
+.yu-pc .dk-plgrp { margin-top: 16px; }
+.yu-pc .dk-plgrp > h3 { display: flex; align-items: baseline; gap: 6px; margin: 0 0 8px 2px; font-size: 13px; font-weight: 600; color: var(--dsw-alias-label-primary); }
+.yu-pc .dk-plgrp > h3 > span { font-size: 12px; font-weight: 400; color: var(--dsw-alias-label-tertiary); }
+.yu-pc .dk-plgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+.yu-pc .dk-plc { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 8px 12px 12px; border: 1px solid var(--dsw-alias-border-l2, var(--line)); border-radius: var(--dsw-radius-md, 12px); background: var(--dsw-alias-bg-base, var(--dk-bg)); transition: border-color .12s, background-color .12s; }
+.yu-pc .dk-plc:hover { border-color: var(--dsw-alias-border-l3, var(--line)); background: var(--dsw-alias-interactive-bg-hover, var(--dk-hover)); }
+.yu-pc .dk-plc.bad { border-color: color-mix(in srgb, var(--dsw-alias-state-error-primary) 40%, transparent); }
+/* 关着的：图标淡一点，一眼分出开没开 */
+.yu-pc .dk-plc.off .dk-plic2 { opacity: .55; }
+/* 图标 40：插件自己的图原样放；没有图的同一种中性圆角方块（不再一类一种深色块） */
+.yu-pc .dk-plic2 { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; overflow: hidden; }
+.yu-pc .dk-plic2.img { background: var(--dsw-alias-bg-module-platform, var(--fill)); box-shadow: inset 0 0 0 .5px var(--dsw-alias-border-l2); }
+.yu-pc .dk-plic2.img img { width: 100%; height: 100%; object-fit: contain; }
+.yu-pc .dk-plic2.art > * { width: 40px; height: 40px; }
+.yu-pc .dk-plic2.glyph { background: var(--dsw-alias-bg-module-platform, var(--fill)); color: var(--dsw-alias-label-secondary); box-shadow: inset 0 0 0 .5px var(--dsw-alias-border-l2); }
+.yu-pc .dk-plic2.glyph .i { width: 20px; height: 20px; }
+.yu-pc .dk-plic2.ag .dk-av { width: 40px; height: 40px; border-radius: 10px; }
+.yu-pc .dk-plc-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.yu-pc .dk-plc-t { display: flex; min-width: 0; }
+.yu-pc .dk-plc-t b { font-size: 13px; font-weight: 600; line-height: 18px; color: var(--dsw-alias-label-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yu-pc .dk-plc-tags { display: flex; gap: 4px; min-width: 0; overflow: hidden; }
+.yu-pc .dk-plc-tx > small { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yu-pc .dk-plc-r { flex: none; display: inline-flex; align-items: center; gap: 4px; }
+.yu-pc .dk-plc-r .dk-btn.sm { height: 28px; }
+.yu-pc .dk-plc-r .dk-ib { color: var(--dsw-alias-label-tertiary); }
+.yu-pc .dk-plpage .dk-plfoot { margin: 24px 0 12px; }
+
+/* 12-03 设置 › 我的资料：头像右下角换头像的小相机。头像 56，原来 30 的圆（带 3 圈）占了头像一半多、压住脸；
+   改成 24 的圆、14 的图标，外面 2 圈和页面底色一样（看起来是从头像上“抠”出来的），右下各探出 2 */
+.yu-pc .dk-setlegacy .hero .avbtn { position: relative; }
+.yu-pc .dk-setlegacy .hero .avedit { width: 24px !important; height: 24px !important; right: -2px !important; bottom: -2px !important; box-shadow: 0 0 0 2px var(--dk-bg, var(--dsw-alias-bg-base)) !important; }
+.yu-pc .dk-setlegacy .hero .avedit .i, .yu-pc .dk-setlegacy .hero .avedit svg { width: 14px !important; height: 14px !important; }
+
+/* 12-03 圈子 › 发现 › 分类：十来个两三个字的词，排成可换行的小块（一行三四个），一眼看全；
+   32 高、圆角 8、左右 12、间距 8、13 号字——和分段选择、DSH 的小按钮同一套；选中 = 主色浅底 + 主色字（和动态分类的 .dk-chipbtn.on 一样） */
+.yu-pc .dk-catgrid { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 8px 0; }
+.yu-pc .dk-catchip { height: 32px; padding: 0 12px; border: 0; border-radius: var(--dsw-radius-sm, 8px); background: var(--dsw-alias-bg-module-platform, #f5f6f7); color: var(--dsw-alias-label-secondary); font: inherit; font-size: 13px; line-height: 32px; white-space: nowrap; cursor: pointer; }
+.yu-pc .dk-catchip:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.yu-pc .dk-catchip.on { background: var(--dsw-alias-interactive-bg-hover-accent, rgba(58, 88, 238, .12)); color: var(--dsw-alias-brand-text, #3a58ee); font-weight: 500; }
+.yu-pc .dk-catchip:focus-visible { outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary)); outline-offset: 1px; }
+
+/* 12-03 工作台 › 今天的任务 空着：浅圆底线条图标（inbox.js DkCalmEmpty），夹在页面中间一节里，上下 24 不是整页空状态的 72 */
+.yu-pc .dk-wtoday .yu-calm-empty { padding: 24px 16px !important; }
+
+/* 12-03 电脑版更新：下载进度条 */
+.yu-pc .dk-upd-bar { display: inline-block; width: 120px; height: 6px; border-radius: 3px; background: var(--dsw-alias-bg-multi-select, #eef0f5); overflow: hidden; vertical-align: middle; }
+.yu-pc .dk-upd-bar > i { display: block; height: 100%; background: var(--dsw-alias-button-primary-fill, #3a58ee); border-radius: 3px; transition: width .3s; }
+
+.yu-pc .dk-cmd { margin: 4px 0 8px; padding: 8px 10px; border-radius: var(--dsw-radius-sm, 8px); background: var(--dsw-alias-bg-multi-select, #f5f6f7); font: 12px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-all; user-select: all; }
+
+/* ── 我的手机（phone.js）：设备头像用圆角方块（和 Agent 一类“自己的东西”，不是人）；列表像聊天：发给手机的靠右、手机发来的靠左 */
+.yu-pc .dk-phav { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 11px; background: var(--brand-soft); color: var(--brand); }
+.yu-pc .dk-phav .i { width: 20px; height: 20px; }
+.yu-pc .dk-phav.sm { width: 32px; height: 32px; border-radius: 9px; } .yu-pc .dk-phav.sm .i { width: 17px; height: 17px; }
+.yu-pc .dk-phav.lg { width: 56px; height: 56px; border-radius: 15px; } .yu-pc .dk-phav.lg .i { width: 28px; height: 28px; }
+.yu-pc .dk-phone { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.yu-pc .dk-phone-list { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 24px 12px; display: flex; flex-direction: column; gap: 14px; }
+.yu-pc .dk-xf { display: flex; flex-direction: column; gap: 4px; max-width: min(420px, 78%); }
+.yu-pc .dk-xf.out { align-self: flex-end; align-items: flex-end; } .yu-pc .dk-xf.in { align-self: flex-start; align-items: flex-start; }
+.yu-pc .dk-xf-card { position: relative; overflow: hidden; display: flex; align-items: center; gap: 10px; width: 100%; min-width: 240px; padding: 10px 8px 10px 12px; border: 1px solid var(--dk-line2); border-radius: 12px; background: var(--dk-bg); }
+.yu-pc .dk-xf-ic { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 8px; background: var(--fill); color: var(--text-2); }
+.yu-pc .dk-xf-ic .i { width: 18px; height: 18px; }
+.yu-pc .dk-xf-card.done .dk-xf-ic { background: var(--brand-soft); color: var(--brand); }
+.yu-pc .dk-xf-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.yu-pc .dk-xf-txt b { font-size: 14px; font-weight: 500; color: var(--text-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yu-pc .dk-xf-txt small { font-size: 12px; color: var(--text-3); }
+.yu-pc .dk-xf-bar { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--brand); transition: width .3s; }
+.yu-pc .dk-xf-meta { font-size: 11px; color: var(--text-3); padding: 0 4px; }
+.yu-pc .dk-phone-empty { margin: auto; max-width: 380px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 24px 0; }
+.yu-pc .dk-phone-empty h3 { margin: 10px 0 4px; font-size: 16px; font-weight: 600; color: var(--text-1); }
+.yu-pc .dk-phone-empty p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-2); } .yu-pc .dk-phone-empty p.dim { margin-top: 6px; font-size: 12px; color: var(--text-3); }
+.yu-pc .dk-phone-drop { flex: none; display: flex; align-items: center; gap: 12px; margin: 0 16px 16px; padding: 14px 14px 14px 16px; border: 1.5px dashed var(--line); border-radius: 12px; color: var(--text-3); }
+.yu-pc .dk-phone-drop > .i { width: 20px; height: 20px; flex: none; }
+.yu-pc .dk-phone-drop > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.yu-pc .dk-phone-drop b { font-size: 14px; font-weight: 500; color: var(--text-1); } .yu-pc .dk-phone-drop small { font-size: 12px; color: var(--text-3); }
+.yu-pc .dk-phone-over { position: absolute; inset: 8px; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: 2px dashed var(--brand); border-radius: 14px; background: color-mix(in srgb, var(--dk-bg) 88%, transparent); color: var(--brand); pointer-events: none; }
+.yu-pc .dk-phone-over .i { width: 36px; height: 36px; } .yu-pc .dk-phone-over b { font-size: 15px; font-weight: 600; }
+.yu-pc-devices span.link { cursor: pointer; } .yu-pc-devices span.link:hover { color: var(--dsw-alias-label-primary, #0f1115) !important; box-shadow: inset 0 0 0 .5px var(--dsw-alias-border-l3, rgba(0,0,0,.2)); }

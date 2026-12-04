@@ -1,15 +1,69 @@
 /**
- * 鱼Sho 连接器的 DSH 网页版面板：侧栏“🐟 鱼Sho”，点开是整页。
+ * 鱼Sho 连接器的 DSH 网页版面板：侧栏“鱼Sho”（Sho 酱的小脸），点开是整页。
  *   连接手机：显示二维码和 6 位码；手机扫了以后，这里显示它的指纹，你核对和手机上一样就点“确认”。
  *   连着的手机：可以断开；换手机恢复：把旧手机的身份交给新手机。
  * 数据来自宿主侧 /api/yusho-connect/*（经过 DSH 的浏览器登录保护）。颜色取 DSH 自己的主题变量，跟随浅色 / 深色。
  */
 window.__ModuleLoader__.load({
-  id: 'yusho-connect',
+  id: '@yusho/dsh-yusho-connect',
   factory: (require) => {
     var module = { exports: {} }
     var exports = module.exports
     Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' })
+    // 出错隔离（12-03）：前端插件加载 / 启动时抛错，DSH 整页会停在“Failed to load plugins”；面板渲染时抛错，没保护的话整个界面会卸掉。
+    // 所以面板代码整个包在 try 里、apply 包一层、面板组件套错误边界：出错时侧栏“鱼Sho”打开是一张修复卡片，DSH 照常用
+    let ycR = null; try { ycR = require('react') } catch (e) { console.error('[鱼Sho 连接器] 拿不到 React', e) }
+    let ycCtx = null
+    const ycErrs = []
+    const ycNote = (where, e, extra) => { ycErrs.push({ where, message: String(e?.message ?? e ?? '未知错误').slice(0, 2000), stack: (String(e?.stack ?? '') + (extra ? '\n' + extra : '')).slice(0, 4000) }); console.error('[鱼Sho 连接器] ' + where + ' 出错（DSH 照常用）', e) }
+    function YcBroken() {
+      const R = ycR, h = R.createElement
+      const [msg, setMsg] = R.useState(''), [busy, setBusy] = R.useState(false)
+      const info = ycErrs.map((e) => '[' + e.where + '] ' + e.message + (e.stack ? '\n' + e.stack : '')).join('\n\n') || '（没有记下具体错误）'
+      const copy = (t) => navigator.clipboard.writeText(t).then(() => true, () => false)
+      const repair = async () => {
+        setBusy(true); setMsg('')
+        try {
+          const r = await fetch(new URL('api/yusho-connect/repair', document.baseURI).href, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ errors: ycErrs }) })
+          const j = await r.json(); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status)
+          const w = ycCtx && ((ycCtx.get ? ycCtx.get('uiWorkspace') : null) || ycCtx.uiWorkspace)
+          if (w?.openSession) w.openSession(j.sessionId); else setMsg('修复任务开好了，在左栏“任务”里。')
+        } catch (e) { setMsg('没能自动开任务（' + e.message + '）。可以复制出错信息，在 DSH 里新建任务，请 AI 照 https://yusho.chat/connect.md 检查连接器。') }
+        setBusy(false)
+      }
+      const S = { wrap: { height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 24px', boxSizing: 'border-box', color: 'var(--dsw-alias-label-primary, inherit)', font: '14px/1.6 var(--dsw-font-ui, system-ui)' },
+        card: { width: '100%', maxWidth: 520, display: 'flex', flexDirection: 'column', gap: 14 }, p: { margin: 0, color: 'var(--dsw-alias-label-secondary, inherit)' },
+        pri: { height: 34, padding: '0 16px', borderRadius: 10, border: 0, background: 'var(--dsw-alias-state-business-primary, #2f6fe4)', color: '#fff', cursor: 'pointer', font: 'inherit', fontWeight: 500 },
+        sec: { height: 34, padding: '0 14px', borderRadius: 10, border: '1px solid var(--dsw-alias-border-l1, rgba(127,127,127,.3))', background: 'transparent', color: 'inherit', cursor: 'pointer', font: 'inherit' },
+        pre: { margin: '8px 0 0', padding: 12, borderRadius: 10, background: 'var(--dsw-alias-bg-layer-1, rgba(127,127,127,.1))', whiteSpace: 'pre-wrap', wordBreak: 'break-word', maxHeight: 220, overflow: 'auto', fontSize: 12 } }
+      return h('div', { style: S.wrap, role: 'alert' }, h('div', { style: S.card },
+        h('h2', { style: { margin: 0, fontSize: 18, fontWeight: 600 } }, '鱼Sho 连接器出了点问题'),
+        h('p', { style: S.p }, 'DSH 照常能用，只是这个面板暂时打不开。可以让 DSH 里的 AI 帮你查原因、修好——它会先看有没有新版，要改东西之前会先问你。'),
+        h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
+          h('button', { type: 'button', style: { ...S.pri, opacity: busy ? 0.6 : 1 }, disabled: busy, onClick: repair }, busy ? '正在开修复任务…' : '让 AI 修复'),
+          h('button', { type: 'button', style: S.sec, onClick: () => copy(info).then((ok) => setMsg(ok ? '出错信息已复制。' : '复制没成功，可以展开下面手动复制。')) }, '复制出错信息'),
+          h('button', { type: 'button', style: S.sec, onClick: () => location.reload() }, '重新加载')),
+        msg ? h('p', { style: S.p, role: 'status' }, msg) : null,
+        h('details', { style: { fontSize: 12 } }, h('summary', { style: { cursor: 'pointer' } }, '出错信息'), h('pre', { style: S.pre }, info))))
+    }
+    const ycGuard = (C, name) => {
+      if (!ycR) return C
+      const R = ycR
+      function G(props) { R.Component.call(this, props); this.state = { err: null } }
+      G.prototype = Object.create(R.Component.prototype); G.prototype.constructor = G
+      G.getDerivedStateFromError = (err) => ({ err })
+      G.prototype.componentDidCatch = function (err, info) { ycNote('面板 · ' + name, err, info?.componentStack) }
+      G.prototype.render = function () { return this.state.err ? (name === 'main' ? R.createElement(YcBroken) : null) : R.createElement(C, this.props) }
+      return G
+    }
+    const ycFallback = (ctx) => {
+      ycCtx = ctx
+      try {
+        ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({ name: 'sidebar.panellist', id: 'yusho-connect', order: 31, label: '鱼Sho' }, function YcIcon() { return ycR.createElement('span', { 'aria-hidden': true }, '🐟') }))
+        ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: 'yusho-connect' }, YcBroken))
+      } catch (e) { console.error('[鱼Sho 连接器] 修复卡片也没放上', e) }
+    }
+    try { (function () {
     const React = require('react')
     const h = React.createElement
     const { useState, useEffect, useCallback } = React
@@ -18,7 +72,9 @@ window.__ModuleLoader__.load({
     const get = async (p) => { const r = await fetch(url(p)); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j }
     const post = async (p, b = {}) => { const r = await fetch(url(p), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j }
     const AG = { codex: 'Codex', claude: 'Claude Code', dsh: 'DSH' }
-    const Fish = (size = 14) => h('svg', { width: size * 1.6, height: size, viewBox: '0 0 24 14', fill: 'currentColor', 'aria-hidden': true }, h('path', { d: 'M1 7c3-5.2 10-6.2 15-1l6-4.5v11L16 8c-5 5.2-12 4.2-15-1z' }), h('circle', { cx: 6.5, cy: 6, r: 1.2, fill: 'var(--yc-bg, #fff)' }))
+    // 鱼Sho 的标志：Sho 酱的小脸（和 App 图标同一套形象；内嵌，不用联网取）
+    const LOGO = 'data:image/webp;base64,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'
+    const Fish = (size = 14) => h('img', { src: LOGO, width: Math.round(size * 1.4), height: Math.round(size * 1.4), alt: '', 'aria-hidden': true, style: { borderRadius: '50%', display: 'block' } })
 
     const CSS = `
 .yc { --yc-text: var(--dsw-alias-label-primary, #1f2328); --yc-text2: var(--dsw-alias-label-secondary, #59636e); --yc-text3: var(--dsw-alias-label-tertiary, #8b949e);
@@ -89,18 +145,21 @@ window.__ModuleLoader__.load({
           h('span', { className: 'k' }, '鱼Sho号'), h('span', { className: 'v' }, d.number ?? '还没领到'),
           h('span', { className: 'k' }, '指纹'), h('span', { className: 'v' }, d.fingerprint),
           h('span', { className: 'k' }, 'Agent'), h('span', { className: 'v' }, d.agents.map((a) => AG[a] ?? a).join('、') || '没找到（先装好并登录 Codex 或 Claude Code）'),
+          ...((d.hints ?? []).length ? [h('span', { className: 'k', key: 'hk' }, '还差一步'), h('span', { className: 'v', key: 'hv' }, d.hints.join('\n'))] : []),
           h('span', { className: 'k' }, '工作目录'), h('span', { className: 'v' }, d.workDir),
           h('span', { className: 'k' }, '在做'), h('span', { className: 'v' }, d.tasks.length ? d.tasks.map((t) => (AG[t.agent] ?? t.agent) + '：' + t.title + (t.waiting ? '（等手机上批）' : '')).join('；') : '空闲'))),
         e2 ? h('p', { className: 'yc-err' }, e2) : null))
     }
     function Icon() { return h('span', { className: 'yc-icon', title: '鱼Sho' }, Fish(12)) }
     function apply(ctx) {
-      ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({ name: 'sidebar.panellist', id: PANEL, order: 31, label: '鱼Sho' }, Icon))
-      ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL }, Page))
+      ycCtx = ctx
+      ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({ name: 'sidebar.panellist', id: PANEL, order: 31, label: '鱼Sho' }, ycGuard(Icon, 'icon')))
+      ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL }, ycGuard(Page, 'main')))
     }
-    exports.name = 'yusho-connect'
+    exports.name = 'dsh-yusho-connect'
     exports.inject = ['slots']
-    exports.apply = apply
+    exports.apply = (ctx) => { try { apply(ctx) } catch (e) { ycNote('启动', e); ycFallback(ctx) } }
+    })() } catch (e) { ycNote('加载', e); exports.name = 'dsh-yusho-connect'; exports.inject = ['slots']; exports.apply = ycFallback }
     return module.exports
   },
 })

@@ -1,0 +1,47 @@
+# 安卓自适应图标：背景层（DeepSeek 蓝渐变）+ 前景层（Sho 酱的头，透明底）+ 单色层（剪影）。画布 108dp，内容放在中间 66dp 的安全区里
+from PIL import Image, ImageDraw, ImageFilter
+import sys
+src = r'D:/A-Claude-1/A-1115-dshapp/design/ip/状态/sho-idle.webp'
+out = r'D:/A-Claude-1/v17-pc/t/icon/'
+S = 432  # 108dp × 4（xxxhdpi）
+im = Image.open(src).convert('RGBA')
+bbox = im.getchannel('A').getbbox(); print('人物范围', bbox, im.size)
+# 头和肩：从最上面往下取一个正方形
+x0, y0, x1, y1 = bbox
+side = int((x1 - x0) * 0.92)
+cx = (x0 + x1) // 2
+box = (cx - side // 2, y0, cx + side // 2, y0 + side)
+head = im.crop(box)
+# 背景层：上亮下深的 DeepSeek 蓝，顶上一团柔光
+bg = Image.new('RGB', (S, S))
+d = ImageDraw.Draw(bg)
+for y in range(S):
+    t = y / S
+    c = (int(108 + (40 - 108) * t), int(150 + (82 - 150) * t), int(255 + (214 - 255) * t))
+    d.line([(0, y), (S, y)], fill=c)
+glow = Image.new('L', (S, S), 0); ImageDraw.Draw(glow).ellipse((S * .18, S * .05, S * .82, S * .6), fill=120); glow = glow.filter(ImageFilter.GaussianBlur(40))
+bg = Image.composite(Image.new('RGB', (S, S), (200, 222, 255)), bg, glow)
+bg.save(out + 'ic_launcher_bg.png')
+# 前景层：头放在安全区（中间 66/108）里，稍微大一点没关系（遮罩会裁成圆、方、水滴）
+fg = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+k = int(S * 74 / 108)
+h2 = head.resize((k, k), Image.LANCZOS)
+fg.alpha_composite(h2, ((S - k) // 2, int(S * 0.2)))
+fg.save(out + 'ic_launcher_fg.png')
+# 单色层：剪影（安卓 13+ 主题图标）
+a = fg.getchannel('A').point(lambda v: 255 if v > 40 else 0)
+mono = Image.new('RGBA', (S, S), (0, 0, 0, 0)); mono.putalpha(a); mono = Image.composite(Image.new('RGBA', (S, S), (255, 255, 255, 255)), mono, a)
+mono.save(out + 'ic_launcher_mono.png')
+# 预览：圆形遮罩和圆角方遮罩
+for name, shape in (('round', 'circle'), ('squircle', 'rr')):
+    pv = bg.convert('RGBA'); pv.alpha_composite(fg)
+    m = Image.new('L', (S, S), 0); md = ImageDraw.Draw(m)
+    inset = int(S * 18 / 108 * 0.5)
+    if shape == 'circle': md.ellipse((inset, inset, S - inset, S - inset), fill=255)
+    else: md.rounded_rectangle((inset, inset, S - inset, S - inset), radius=int(S * .22), fill=255)
+    o = Image.new('RGBA', (S, S), (255, 255, 255, 0)); o.paste(pv, (0, 0), m); o.save(out + 'preview_' + name + '.png')
+# 旧版安卓（7 及以前）用的整张图标
+full = bg.convert('RGBA'); full.alpha_composite(fg)
+m = Image.new('L', (S, S), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, S, S), radius=int(S * .22), fill=255)
+legacy = Image.new('RGBA', (S, S), (0, 0, 0, 0)); legacy.paste(full, (0, 0), m); legacy.resize((256, 256), Image.LANCZOS).save(out + 'ic_launcher_legacy.webp')
+print('ok')

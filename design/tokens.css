@@ -10,13 +10,14 @@
   /* ── 表面（浅色）：页面 → 卡片 → 浮层 ── */
   --bg: #FFFFFF;
   /* 第二版「海面」（2026-11-21）：页面底色是上浅海蓝、往下变白的渐变，卡片是半透明白，只有这一层 */
-  --page: radial-gradient(90% 45% at 50% 0%, rgba(120, 150, 255, .16), transparent 70%), linear-gradient(180deg, #E4EBFF 0%, #ECF1FF 35%, #F1F4FF 70%, #F3F6FF 100%);   /* 顶端不能再深：蓝字、灰字在上面要 ≥ 4.5:1 */
-  --page-top: #E4EBFF;      /* 渐变顶端的实色（状态栏、导航栏下的底） */
-  --bar: color-mix(in srgb, #EAF0FF 72%, transparent);   /* 底栏、输入栏：透出海面底色的毛玻璃 */
-  --card-edge: inset 0 0 0 1px rgba(255, 255, 255, .85), 0 0 0 1px rgba(30, 42, 120, .06);   /* 卡片内侧一圈白边，像水面上的高光 */
-  --card-sh: 0 8px 24px -14px rgba(30, 42, 120, .28);
+  /* 第三版（2026-11-27）：页面是纯色底，状态栏、导航栏和它同色，看不出接缝；卡片只靠白底和页面区分，不叠描边和阴影 */
+  --page: #F3F5FA;
+  --page-top: #F3F5FA;      /* 页面顶端的颜色（状态栏同色） */
+  --bar: color-mix(in srgb, #F3F5FA 86%, transparent);   /* 底栏、输入栏：和页面同色的毛玻璃 */
+  --card-edge: 0 0 0 0 transparent;   /* 不再用白边、描边（用 0 宽的透明阴影占位：别处写成 var(--card-edge), 别的阴影 也照样成立） */
+  --card-sh: 0 0 0 0 transparent;
   --seg-track: rgba(30, 42, 120, .07);   /* 分段控件的底槽 */
-  --bg-2: rgba(255, 255, 255, .72);          /* 次级底：分组、文件条 */
+  --bg-2: #FFFFFF;          /* 卡片、分组、气泡 */
   --bg-elev: #FFFFFF;       /* 浮层：弹出层、顶部通知（浅色靠阴影浮起） */
   --fill: #E9EEFB;          /* 输入框、次要按钮 */
   --fill-press: #DCE3F7;
@@ -86,7 +87,7 @@
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px;
 
   /* ── 圆角 ── */
-  --r-tag: 6px; --r-ctl: 12px; --r-btn: 14px; --r-btn-l: 16px; --r-card: 22px; --r-bubble: 20px; --r-sheet: 28px; --r-agent: 30%; --r-full: 999px;
+  --r-tag: 8px; --r-ctl: 12px; --r-btn: 12px; --r-btn-l: 16px; --r-card: 16px; --r-bubble: 18px; --r-sheet: 24px; --r-agent: 30%; --r-full: 999px;
 
   /* ── 尺寸 ── */
   --hit: 44px;
@@ -136,11 +137,11 @@
 
 :root[data-theme="dark"] {
   --bg: #0D1330;
-  --page: radial-gradient(120% 60% at 50% 0%, #161F4A 0%, #0F1738 45%, #0A0F26 100%);   /* 夜里的深海 */
-  --page-top: #161F4A;
+  --page: #0B1026;   /* 夜里的深海：纯色 */
+  --page-top: #0B1026;
   --bar: rgba(10, 15, 38, .76);
-  --card-edge: inset 0 0 0 1px rgba(255, 255, 255, .07);
-  --card-sh: none;
+  --card-edge: 0 0 0 0 transparent;
+  --card-sh: 0 0 0 0 transparent;
   --seg-track: rgba(255, 255, 255, .08);
   --bg-2: rgba(255, 255, 255, .065);
   --bg-elev: #1A2250;       /* 浮层比页面亮一级 */
