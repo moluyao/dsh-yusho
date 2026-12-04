@@ -8,7 +8,7 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
-const VERSION = '0.1.18' // 和电脑版同一套代码，版本号跟电脑版走
+const VERSION = '0.1.20' // 和电脑版同一套代码，版本号跟电脑版走
 const here = path.dirname(fileURLToPath(import.meta.url))
 const REPO = path.resolve(here, '../../..')
 const SRC = process.env.YUSHO_PC_ROOT || 'D:/A-Claude-1/dsh-pc'                  // 部署好的测试目录（内核、插件都在这）

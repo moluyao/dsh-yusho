@@ -11,7 +11,7 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
-const VERSION = '0.3.10'
+const VERSION = '0.3.11'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const REPO = path.resolve(here, '../../..')
 const SRC = process.env.YUSHO_PC_ROOT || 'D:/A-Claude-1/dsh-pc'                  // 部署好的测试目录（内核在 app/）
